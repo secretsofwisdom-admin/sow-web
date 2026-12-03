@@ -1461,10 +1461,16 @@ html:has(.calc-wrapper) body {
     transform: translateY(-50%);
     z-index: 1001;
   }
-  /* Collapsed: hide menu items behind the hamburger */
+  /* Collapsed: hide menu links behind the hamburger */
   nav a:not(.nav-logo),
-  nav .nav-controls,
   nav .lang-select { display: none; }
+  /* The language and theme controls stay in the bar's top-right corner, as
+     on a desktop, just left of the ☰ button (owner, 2026-12-02: buttons
+     must not move about). 64px = ☰'s 16px from the edge + its 40px width
+     + an 8px gap. They used to live at the bottom of the open drawer, where
+     a short window cut them off. */
+  nav .nav-controls { right: 64px; }
+  nav .nav-controls .lang-select { display: block; }
   /* Expanded dropdown */
   nav.open {
     flex-direction: column;
@@ -1483,20 +1489,47 @@ html:has(.calc-wrapper) body {
     transform: none;
     margin-top: 14px;
   }
-  nav.open .nav-controls {
-    display: flex;
-    position: static;
-    transform: none;
-    margin-top: 14px;
-    justify-content: center;
-  }
   /* The rule above for a bare .lang-select also caught the one inside the
      controls and set it 7px lower than its neighbour. */
   nav.open .nav-controls .lang-select { margin-top: 0; }
-  nav.open .nav-toggle { top: 18px; transform: none; }
-  /* Pin the medallion to the top of the drawer — vertically centring it
-     inside an open menu drops it into the middle of the link list. */
-  nav.open .nav-logo { top: 8px; transform: none; }
+  /* A drawer taller than the window (a phone in landscape, or a short
+     window) runs past the bottom edge, so it scrolls inside the window. */
+  nav.open {
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* The medallion, the language and theme controls and the ☰/✕ button keep
+     exactly the place they have in the closed bar: fixed to the window and
+     centred on the bar's height, so opening the menu or scrolling it moves
+     none of them. (Centring on the nav itself would drop them into the
+     middle of the link list once the drawer grows.) The 1px is the bar's
+     bottom border: the closed bar centres them in its padding box. */
+  nav.open .nav-logo,
+  nav.open .nav-controls,
+  nav.open .nav-toggle {
+    position: fixed;
+    top: calc((var(--nav-h) - 1px) / 2);
+    transform: translateY(-50%);
+  }
+  /* The closed bar's own strip, kept on screen while the drawer is open, so
+     links scrolled up in a short window pass under it instead of under the
+     buttons. Same fill and hairline as the closed bar. */
+  nav.open::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--nav-h);
+    box-sizing: border-box;
+    background: var(--nav-fill);
+    border-bottom: 1px solid var(--nav-rule);
+    z-index: 1;
+  }
+  nav.open .nav-logo,
+  nav.open .nav-controls { z-index: 2; }
   nav.open .nav-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
   nav.open .nav-toggle span:nth-child(2) { opacity: 0; }
   nav.open .nav-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
