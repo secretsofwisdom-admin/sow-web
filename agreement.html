@@ -51,7 +51,7 @@
      measured palettes; see the SHARED ROLE PALETTE block in
      AstroCalculator/lib/theme/imperial_tokens.dart. */
   html[data-theme="light"]{
-    --bg:#F2EADB; --bg2:#FDFAF3; --panel:#FDFAF3;
+    --bg:#F8FAF9; --bg2:#FFFFFF; --panel:#FFFFFF;
     --ink:#221D15; --muted:#5A5348; --gold:#8A6224; --gold-soft:#7A5314;
     --line:#A58750;
     /* Re-measured against celestial-veil-light.jpg once it existed; an
@@ -77,20 +77,16 @@
     content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
     background:#050D18 url('images/night-landscape.jpg') center top / cover no-repeat;
   }
-  /* Light is kept as it was: the parchment vignette (hardcoded stops, so the
-     whole layer is restated) and over it celestial-veil-light.jpg, the tonal
-     opposite of the old galaxy photo built by scripts/make_light_veil.py,
-     multiplied in -- multiply only removes light, and the file's empty sky is
-     pure white, a no-op. */
+  /* Light (2026-12-03, the redesign mock-up): porcelain ground and the
+     day landscape with the sakura branch, as on the site's pages. */
   html[data-theme="light"] body::before{
-    background:
-      radial-gradient(circle at 52.5% 27.5%,#FBF6EC 0%,#F2EADB 40%,#E3D8C4 100%);
+    background:#F8FAF9 url('images/sakura-landscape.jpg') left bottom / cover no-repeat;
   }
-  html[data-theme="light"] body::after{
-    content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:url('images/celestial-veil-light.jpg') center center / cover no-repeat;
-    opacity:var(--galaxy);mix-blend-mode:multiply;
-  }
+  /* The carved frame of the redesign (style.css, CARVED; drawn by
+     scripts/make_carved.py, 18 px corner), copied here because these pages
+     load no style.css. */
+  :root{--cv-l:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");}
+  html[data-theme="light"]{--cv-l:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");}
   .wrap{max-width:760px;margin:0 auto;position:relative}
   .crest{text-align:center;margin-bottom:12px}
   .crest .mark{
@@ -119,7 +115,8 @@
   }
   .doc{
     background:var(--panel);
-    border:1px solid #332C22;border-radius:var(--radius);
+    border:1px solid transparent;border-radius:0;
+    border-image:var(--cv-l) 18 / 18px / 0 stretch;background-clip:padding-box;
     padding:30px 32px;
   }
   .doc h2{

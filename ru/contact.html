@@ -24,22 +24,22 @@
   <meta property="og:title" content="Контакты · Secrets of Wisdom · NZ" />
   <meta property="og:description" content="Напишите в Secrets of Wisdom · NZ, чтобы записаться на консультацию, предложить сотрудничество или задать вопрос." />
   <meta property="og:url" content="https://secretsofwisdom.org/ru/contact" />
-  <meta property="og:image" content="https://secretsofwisdom.org/images/og-logo.jpg" />
+  <meta property="og:image" content="https://secretsofwisdom.org/images/og-medallion.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Контакты · Secrets of Wisdom · NZ" />
   <meta name="twitter:description" content="Напишите в Secrets of Wisdom · NZ, чтобы записаться на консультацию, предложить сотрудничество или задать вопрос." />
-  <meta name="twitter:image" content="https://secretsofwisdom.org/images/og-logo.jpg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png" />
-  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=a798cf87" />
+  <meta name="twitter:image" content="https://secretsofwisdom.org/images/og-medallion.jpg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/sow-medallion-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="images/sow-medallion-192.png" />
+  <link rel="apple-touch-icon" href="images/sow-medallion-touch.png" />
+  <link rel="stylesheet" href="style.css?v=190932e4" />
   <script defer src="lang-switcher.js?v=983073cc"></script>
   <script defer src="theme-switcher.js?v=8a982bc7"></script>
   <script defer src="script.js?v=1d0c08da"></script>
 </head>
 <body>
 <nav>
-  <a href="ru/" class="nav-logo"><img src="images/sow-logo-mark-nav.png" width="156" height="192" alt="Secrets of Wisdom logo" /></a>
+  <a href="ru/" class="nav-logo"><img src="images/sow-medallion-nav.png" width="60" height="60" alt="Secrets of Wisdom — home" /></a>
   <button class="nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
   <a href="ru/" data-i18n="nav.home">Главная</a>
   <a href="ru/posts" data-i18n="nav.posts">Статьи</a>
@@ -67,7 +67,7 @@
 </header>
 <section class="fade-up">
   <p data-i18n="contact.intro">Не стесняйтесь обращаться по вопросам консультаций, сотрудничества или с вопросами.</p>
-  <p style="font-size:0.95em; opacity:0.8; margin-bottom:1.5em;" data-i18n-html="contact.guideNudge">Впервые? Прочитайте наше <a href="ru/guide" style="color:#c9a84c;">руководство по консультации</a>, чтобы подготовиться к сессии.</p>
+  <p style="font-size:0.95em; opacity:0.8; margin-bottom:1.5em;" data-i18n-html="contact.guideNudge">Впервые? Прочитайте наше <a href="ru/guide" style="color:var(--gold);">руководство по консультации</a>, чтобы подготовиться к сессии.</p>
   <form id="contact-form" class="fade-up">
     <label for="cf-name" data-i18n="contact.labelName">Имя</label><br/>
     <input id="cf-name" type="text" name="name" autocomplete="name" required /><br/>
@@ -105,11 +105,12 @@
           window.location.href = 'thank-you.html';
           return;
         } else {
-          status.style.color = '#FF6B6B';
-          status.textContent = data.error || t.error;
+          status.style.color = 'var(--error)';
+          // The server answers in English; the page shows its own words.
+          status.textContent = t.error;
         }
       } catch {
-        status.style.color = '#FF6B6B';
+        status.style.color = 'var(--error)';
         status.textContent = t.error;
       }
       btn.disabled = false;

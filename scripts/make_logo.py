@@ -100,8 +100,8 @@ def main():
     save(fit(icon, 32, 1.0), os.path.join(images, 'favicon-32.png'))
     save(fit(icon, 192, 1.0), os.path.join(images, 'favicon-192.png'))
     save(fit(icon, 180, 0.80, NAVY).convert('RGB'), os.path.join(images, 'apple-touch-icon.png'))
-    fit(icon, 48, 1.0).save(os.path.join(ROOT, 'favicon.ico'), sizes=[(16, 16), (32, 32), (48, 48)])
-    print('wrote favicon.ico')
+    # favicon.ico comes from scripts/make_medallion.py since 2026-12-03.
+
 
     og = Image.new('RGBA', (1200, 630), NAVY + (255,))
     f = full

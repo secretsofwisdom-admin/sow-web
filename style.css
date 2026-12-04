@@ -125,23 +125,24 @@
       panel and every rule, bracket and double-frame silently vanishes.
    -------------------------------------------------------------------------- */
 
+/* Porcelain (2026-12-03, the owner's redesign mock-up secrets-redesign): an
+   almost white, slightly cool ground in place of the beige parchment, white
+   panels, the same muted golds and dark warm inks. Was #FBF6EC / #F2EADB /
+   #E3D8C4, panels #FDFAF3 / #F3EEE2 / #D8CBB2, menu #F7F1E4. */
 html[data-theme="light"] {
-  --bg-core: #FBF6EC;
-  --bg-mid: #F2EADB;
-  /* Runs DARKER toward the edges, not brighter. The reading is "light
-     gathers at the centre"; mechanically inverting the ramp would put a
-     bright rim around the page. */
-  --bg-edge: #E3D8C4;
+  --bg-core: #FFFFFF;
+  --bg-mid: #F8FAF9;
+  --bg-edge: #EEF2F0;
 
   --gold-bright: #7A5314;  /* 6.55:1 on --panel-fill — the emphatic one */
   --gold: #8A6224;         /* 5.23 on panel, 4.56 on --bg-mid */
   --gold-dim: #8E7239;     /* 4.36 — stays ahead of --gold-rule, as in dark */
   --gold-rule: #A58750;    /* 3.26 — hairlines must stay visible */
 
-  --panel-fill: #FDFAF3;
-  --panel-inner: #F3EEE2;
-  --panel-border: #D8CBB2;
-  --nav-fill: #F7F1E4;
+  --panel-fill: #FFFFFF;
+  --panel-inner: #F6F8F7;
+  --panel-border: #DDD6C6;
+  --nav-fill: #FFFFFF;
   --nav-link: #8A6224;
   --nav-link-hover: #6B4710;
   --nav-current: #7A5314;
@@ -231,25 +232,16 @@ body::before {
 }
 html:not([data-theme="light"]) body.page-home::before { background: var(--bg-mid); }
 
-/* Light mode is kept as it was: the parchment vignette, and over it the
-   tonal opposite of the old galaxy photo (celestial-veil-light.jpg, built by
-   scripts/make_light_veil.py) multiplied in. `multiply` can only remove
-   light, so it never blows out the parchment; empty sky in that file is pure
-   white, a multiply no-op. --galaxy is .10, measured in the light block. */
+/* Light theme (2026-12-03, the owner's redesign mock-up): the day landscape
+   — silver mountains, a lake in mist, a branch of pink sakura at the lower
+   left (the owner's bazi-sakura-light.png, the calculator's light
+   backdrop too) — on the porcelain ground, fixed under the menu, anchored
+   at the lower left so the branch stays on screen on a narrow window. A
+   separate picture, not the night one inverted or filtered. Replaces the
+   parchment vignette with the multiplied light veil
+   (celestial-veil-light.jpg is no longer shown on the site). */
 html[data-theme="light"] body::before {
-  top: 0;
-  background: radial-gradient(circle at 52.5% 27.5%,
-              var(--bg-core) 0%, var(--bg-mid) 40%, var(--bg-edge) 100%);
-}
-html[data-theme="light"] body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url('images/celestial-veil-light.jpg') center center / cover no-repeat;
-  opacity: var(--galaxy);
-  mix-blend-mode: multiply;
+  background: var(--bg-mid) url('images/sakura-landscape.jpg') left bottom / cover no-repeat;
 }
 
 h1, h2, h3 {
@@ -397,13 +389,13 @@ nav {
   border: none;
 }
 .nav-logo:hover { border: none; }
-/* The compact mark (flame, smoke, bowl with W) from the owner's pack of
-   2026-11-20, the same file in both themes, cut by scripts/make_logo.py — only cropped and scaled, on a
-   transparent ground. Taller than wide, so the height is set and the width
-   follows; the file's own margin keeps the tip of the smoke whole. */
+/* The gold medallion (tree, yin-yang, moon phases, smoke) — the owner's
+   original "Sow logo right.png", back in the menu on 2026-12-03 with the
+   redesign mock-up, in place of the flame mark of 2026-11-20. Square, the
+   same file in both themes, scaled by scripts/make_medallion.py. */
 .nav-logo img {
-  height: 68px;
-  width: auto;
+  height: 60px;
+  width: 60px;
 }
 nav a {
   text-decoration: none;
@@ -488,29 +480,19 @@ header p:not(.tagline) {
   margin-top: 14px;
 }
 
-/* Hero logo — the full logo with its gold "Secrets of Wisdom" caption, the
-   same file in both themes, straight on the page's own ground, no filter
-   (2026-11-20, the owner's pack). The file is centred on the bowl's axis,
-   not on the caption (scripts/make_logo.py), so the flame and bowl stand on
-   the Luopan's centre; the caption sits a little to the right, as drawn. */
-.hero-image {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 348px;
-  margin: 30px auto 0;
-}
+/* Home hero (2026-12-03, the owner's redesign mock-up secrets-redesign):
+   no logo picture any more (the medallion is in the menu); the name, the
+   Russian name on the Russian page, the subtitle, the tagline, the
+   introduction and two actions, centred in open sky.
 
-/* Home hero, approved mock-up home-harmony-v3 (2026-11-10), dark theme:
-   layers landscape (.home-scene) -> Luopan (.hero-luopan) -> medallion and
-   text. The emblem is the full logo (sow-logo-full.png) since 2026-11-20;
-   the verified luopan-gold.svg sits behind it with its centre exactly on
-   the emblem box's centre (1300 px wide screens, 1170 px at <=1350, 910 px at <=760 — the
-   approved +30%), at .30 opacity (.24 narrow), fading out at top and bottom,
-   proportional, never mirrored or rotated. The nav (fixed, opaque, z 1000)
-   covers anything of the circle that rises above the header, and body's
-   overflow-x: hidden keeps it from adding a horizontal scroll bar. The light
-   theme keeps its old hero: the medallion alone, no landscape, no Luopan. */
+   Dark theme: the night landscape fixed under the menu (.home-scene) and,
+   behind the title, the large gold Luopan (luopan-gold.svg, the verified
+   24-mountain vector) — about 1180 px across on a wide screen, the scale of
+   the calendar's compass, opacity .42, its centre masked softer under the
+   text so the outer rings read and the title stays clear. The hero clips the
+   circle at its own edges, so it never widens the page; on a phone it is
+   124 % of the width, cut symmetrically, never distorted. Light theme: the
+   sakura landscape of every page, no Luopan. */
 .home-scene, .hero-luopan { display: none; }
 html:not([data-theme="light"]) .home-scene {
   display: block;
@@ -530,81 +512,93 @@ html:not([data-theme="light"]) .home-scene::after {
   inset: 0;
   background: linear-gradient(to bottom, rgba(5, 13, 24, 0) 76%, var(--bg-mid) 100%);
 }
-.hero-emblem { position: relative; }
-/* The Luopan is wider than a phone. Without this clip a phone browser
-   widens the whole page to the circle's right edge (650 px at a 390 px
-   screen, seen in Chrome's phone emulation 2026-11-20), and the fixed menu
-   with it, so the menu button ends up off screen. Sideways only: the circle
-   still rises and falls past the header. */
-html:not([data-theme="light"]) .page-home header { overflow-x: clip; }
-html:not([data-theme="light"]) .page-home header h1 { font-size: 58px; line-height: 1.15; }
-html:not([data-theme="light"]) .page-home header p:not(.tagline):not(.hero-intro) {
-  text-transform: none;
-  font-size: 23px;
-  letter-spacing: 0;
-  margin-top: 10px;
+.page-home header.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(var(--nav-h) + clamp(72px, 9vw, 150px)) 20px clamp(80px, 9vw, 150px);
 }
-html:not([data-theme="light"]) .page-home .tagline { font-size: 12px; letter-spacing: 2.2px; margin-top: 15px; }
-html:not([data-theme="light"]) .hero-emblem { width: 368px; margin: 28px auto 22px; }
-html:not([data-theme="light"]) .hero-emblem::before {
-  content: '';
-  position: absolute;
-  inset: -45px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(199, 149, 61, .095), rgba(199, 149, 61, .035) 38%, transparent 69%);
-  z-index: -1;
-}
-html:not([data-theme="light"]) .hero-emblem .hero-image { max-width: none; width: 100%; height: auto; margin: 0; }
 html:not([data-theme="light"]) .hero-luopan {
-  --fade: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .4) 18%, #000 33%, #000 65%, rgba(0, 0, 0, .4) 82%, transparent 100%);
   display: block;
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 1300px;
-  height: 1300px;
+  top: calc(var(--nav-h) / 2 + 47%);
+  width: min(108vw, 1180px);
+  aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: url('images/luopan-gold.svg') center / contain no-repeat;
-  opacity: .30;
+  opacity: .42;
   z-index: -1;
   pointer-events: none;
-  -webkit-mask-image: var(--fade);
-  mask-image: var(--fade);
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, .22) 0%, rgba(0, 0, 0, .5) 38%, #000 66%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, .22) 0%, rgba(0, 0, 0, .5) 38%, #000 66%);
+}
+.page-home header h1 {
+  font-size: clamp(40px, 5.3vw, 74px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+/* The Russian page shows the name twice: Latin, then «Секреты Мудрости · NZ»
+   as a second line (the .brand-ru span lang-switcher.js writes). The English
+   page shows it once. */
+.page-home header h1 .brand-ru {
+  font-size: .54em;
+  opacity: 1;
+  margin-top: .45em;
+}
+.page-home header p:not(.tagline):not(.hero-intro) {
+  font-size: clamp(19px, 1.6vw, 23px);
+  margin-top: 22px;
+  opacity: 1;
+  text-wrap: balance;
+}
+.page-home .tagline {
+  font-size: 13px;
+  letter-spacing: 2.2px;
+  margin-top: 12px;
 }
 header .hero-intro {
   text-transform: none;
   letter-spacing: 0;
   opacity: 1;
-  font-size: 23px;
+  font-size: 21px;
   line-height: 1.5;
-  max-width: 750px;
+  max-width: 700px;
   margin: 26px auto 0;
   color: var(--ink);
   text-wrap: balance;
 }
-html:not([data-theme="light"]) header .hero-intro { margin-top: 0; color: #D5CCBA; }
-.hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin: 24px auto 0; }
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  margin: 30px auto 0;
+}
 .hero-actions .btn-cta {
   text-transform: none;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 500;
   letter-spacing: .2px;
-  min-width: 180px;
+  min-width: 200px;
   text-align: center;
 }
-@media (max-width: 1350px) {
-  html:not([data-theme="light"]) .page-home header h1 { font-size: 52px; }
-  html:not([data-theme="light"]) .hero-emblem { width: 333px; margin: 24px auto 20px; }
-  html:not([data-theme="light"]) .hero-luopan { width: 1170px; height: 1170px; }
-  header .hero-intro { font-size: 21px; }
+/* The second action is a quiet text link with a gold underline, as in the
+   mock-up, not a second framed button. */
+.hero-actions .hero-link {
+  color: var(--gold-bright);
+  font-size: 19px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 1px;
 }
-@media (max-width: 760px) {
-  html:not([data-theme="light"]) .page-home header h1 { font-size: 38px; }
-  html:not([data-theme="light"]) .page-home header p:not(.tagline):not(.hero-intro) { font-size: 18px; }
-  html:not([data-theme="light"]) .hero-emblem { width: min(300px, 80vw); margin: 26px auto; }
-  html:not([data-theme="light"]) .hero-luopan { width: 910px; height: 910px; opacity: .24; }
-  header .hero-intro { font-size: 20px; }
-  .hero-actions { gap: 12px; }
+.hero-actions .hero-link:hover { color: var(--gold); }
+@media (max-width: 600px) {
+  html:not([data-theme="light"]) .hero-luopan { width: 124%; top: calc(var(--nav-h) / 2 + 44%); }
+  header .hero-intro { font-size: 19px; }
+  .hero-actions { gap: 14px 22px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -883,11 +877,21 @@ section a.post-card-link { border-bottom: none; color: inherit; }
   color: var(--ink-muted);
   text-align: center;
 }
-section .post-cta a.btn-cta { color: var(--btn-ink); border: 1.2px solid var(--gold-bright); }
+section .post-cta a.btn-cta { color: var(--gold-bright); }
 .post-page .post-back { margin: 24px 0 0; font-size: 15px; }
 @media (max-width: 768px) {
   .post-card-link { flex-direction: column; gap: 12px; padding: 16px; }
   .post-header h1 { font-size: 27px; }
+}
+
+/* The free discovery call box on the home and services pages (was an
+   inline style, whose `border` would reset the carved frame). */
+.discovery-card {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--panel-inner);
+  padding: 24px 26px;
 }
 
 /* Home grid */
@@ -1066,29 +1070,33 @@ section .post-cta a.btn-cta { color: var(--btn-ink); border: 1.2px solid var(--g
    Buttons — the calculator's gold gradient segment.
    One recipe; the old sheet had two that disagreed on radius and padding.
    -------------------------------------------------------------------------- */
+/* Redesign 2026-12-03 (the owner's mock-up): a button is a framed plate —
+   the page's panel colour, gold text and the carved frame (see CARVED at
+   the end of this sheet) — instead of the gold gradient bar. A gold frame
+   cannot be seen on a gold fill, and the mock-up's buttons are plates. */
 .btn-cta,
 button {
   display: inline-block;
-  background: linear-gradient(180deg, var(--btn-top) 0%, var(--btn-bottom) 100%);
-  color: var(--btn-ink);
-  border: 1.2px solid var(--gold-bright);
-  border-radius: var(--r-sm);
+  background: var(--panel-fill);
+  color: var(--gold-bright);
+  border: 1px solid var(--gold);
+  border-radius: 0;
   padding: 11px 26px;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 1.4px;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: filter .25s ease, box-shadow .25s ease;
+  transition: background-color .25s ease, box-shadow .25s ease, color .25s ease;
 }
 .btn-cta:hover,
 button:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 0 22px rgba(227, 181, 105, .42);
-  border-color: var(--gold-bright);
+  background-color: var(--panel-inner);
+  box-shadow: 0 0 22px rgba(227, 181, 105, .22);
 }
+button:disabled { cursor: default; opacity: .7; box-shadow: none; }
 .cta-center { text-align: center; margin-top: 28px; }
 
 /* Secondary / ghost button — for toggles that shouldn't shout. */
@@ -1452,7 +1460,7 @@ html:has(.calc-wrapper) body {
     padding: 10px;
   }
   .nav-logo { left: 10px; }
-  .nav-logo img { height: 52px; width: auto; }
+  .nav-logo img { height: 46px; width: 46px; }
   .nav-toggle {
     display: flex;
     position: absolute;
@@ -1548,7 +1556,6 @@ html:has(.calc-wrapper) body {
   }
   section:has(.svc-card) { padding: 0 14px; margin: 22px auto; }
 
-  .hero-image { max-width: 262px; }
   .home-grid { grid-template-columns: 1fr; }
 
   .post-card-header, .svc-card-header {
@@ -1569,4 +1576,152 @@ html:has(.calc-wrapper) body {
   .tier-founding-note { text-align: left; }
   .addon-row { flex-direction: column; align-items: flex-start; gap: 6px; }
   .addon-price { font-size: 18px; }
+}
+
+/* ==========================================================================
+   CARVED FRAMES (2026-12-03, the owner's redesign mock-up secrets-redesign)
+
+   The owner's rule: every element with a visible outline all the way round
+   carries the thin gold carved frame of the mock-up's Contact page — a
+   straight line along each side and a stepped corner with a small tick in
+   each of the four corners. Both themes, both languages, every width.
+
+   One mechanism: border-image with an SVG drawn at 1:1, nine-slice
+   stretched, so the straight line stays 1px and the corner keeps its
+   proportions however wide or tall the element grows. Three corner sizes
+   (s 8 px for the menu's controls and chips, m 11 px for buttons, fields
+   and small cards, l 18 px for panels and large cards) and two tones
+   (normal; hi for hover, focus and the current choice). The images are
+   generated by scripts/make_carved.py into the block below.
+
+   An element joins by being listed in one of the three groups here. Text
+   links keep their underline, the menu keeps its current-page line, and the
+   Luopan, Taiji and palace circles are drawn by the apps, not here.
+
+   border-image ignores border-radius, so the radius goes to 0; the
+   background is clipped to the padding box so it stays inside the frame.
+   `border` shorthands written later (account.html's own sheet) would reset
+   the image, so the groups carry enough specificity to win: `html body`
+   plus the strongest selector inside :is().
+   ========================================================================== */
+/* CARVED:BEGIN — generated by scripts/make_carved.py, do not edit by hand */
+:root {
+  --cv-s: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-s-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-m: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-m-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-l: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-l-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
+}
+html[data-theme="light"] {
+  --cv-s: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-s-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-m: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-m-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-l: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-l-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
+}
+/* CARVED:END */
+
+/* Size groups. They only set custom properties that nothing else sets, so
+   :where() keeps them weightless; a select in the menu is in the s group
+   and not in the m group because the s group comes later. */
+html body :where(
+  .btn-cta, button,
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="tel"], input[type="date"], input[type="search"], input[type="number"],
+  select, textarea,
+  .msg, .tier-card, .post-thumb, .post-hero, .guide-closing,
+  .acct-page .btn-gold, .acct-page .btn-line, .acct-page .chart-menu,
+  .acct-page .lib-tabs
+) { --cv: var(--cv-m); --cv-hi: var(--cv-m-hi); --cv-n: 11; }
+
+html body :where(
+  section, .svc-card, .post-card, .home-card, .acct-card, .discovery-card,
+  .acct-page section.lib-panel
+) { --cv: var(--cv-l); --cv-hi: var(--cv-l-hi); --cv-n: 18; }
+
+html body :where(
+  .lang-select, .theme-toggle,
+  .acct-page .chart-badge, .acct-page .chart-folder,
+  .acct-page .lib-tab
+) { --cv: var(--cv-s); --cv-hi: var(--cv-s-hi); --cv-n: 8; }
+
+/* Elements of those kinds whose design has no outline stay without one:
+   the menu's ☰, a bare container of service cards, the account page's text
+   buttons, menu items, folder rows and the unselected library tab. */
+html body :where(
+  .nav-toggle, section:has(.svc-card),
+  .acct-page .linkbtn, .acct-page .chart-menu button, .acct-page .folder-btn,
+  .acct-page .folder-add, .acct-page .lib-tab:not([aria-selected="true"])
+) { --cv: none; --cv-hi: none; }
+
+/* The state image must not be inherited: a hovered card would otherwise
+   hand its large frame to the buttons and fields inside it. */
+@property --cv-now { syntax: '*'; inherits: false; }
+
+/* The drawing. Strong enough (html body + the strongest selector in the
+   list) to win over the `border` shorthands of account.html's own sheet,
+   which would otherwise reset the image. --cv-now is set only by the state
+   rules below, so they need no weight of their own. */
+html body :is(
+  .btn-cta, button,
+  input[type="text"], input[type="email"], input[type="password"],
+  input[type="tel"], input[type="date"], input[type="search"], input[type="number"],
+  select, textarea,
+  .msg, .tier-card, .post-thumb, .post-hero, .guide-closing,
+  .acct-page .btn-gold, .acct-page .btn-line, .acct-page .chart-menu, .acct-page .lib-tabs,
+  section, .svc-card, .post-card, .home-card, .acct-card, .discovery-card,
+  .acct-page section.lib-panel,
+  .lang-select, .theme-toggle,
+  .acct-page .chart-badge, .acct-page .chart-folder, .acct-page .lib-tab[aria-selected="true"]
+) {
+  border: 1px solid transparent;
+  border-radius: 0;
+  border-image-source: var(--cv-now, var(--cv));
+  border-image-slice: var(--cv-n);
+  border-image-width: calc(var(--cv-n) * 1px);
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  background-clip: padding-box;
+}
+
+/* Hover, focus, the current choice: the brighter frame, same geometry. */
+:is(.btn-cta, button, .lang-select, .theme-toggle, .home-card, .svc-card, .post-card):hover,
+:is(input, select, textarea, button, .btn-cta):focus,
+.acct-page .lib-tab[aria-selected="true"] { --cv-now: var(--cv-hi); }
+html body :is(input, select, textarea):focus { box-shadow: 0 0 12px rgba(227, 181, 105, .18); }
+/* Keyboard focus keeps a clear ring outside the frame, so it never sits on
+   the text, the caret or the click area. */
+html body :is(a, button, input, select, textarea, .btn-cta):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+/* A field the visitor has left invalid: the frame stays carved, a thin
+   error-coloured glow is added. */
+html body :is(input, textarea):user-invalid { box-shadow: 0 0 0 1px var(--error); }
+
+/* The stepped corner reaches about 9 px into a field, so text starts
+   clear of it. */
+html body :is(input[type="text"], input[type="email"], input[type="password"],
+              input[type="tel"], input[type="search"], input[type="number"], textarea) {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+/* Headings in the redesign are regular, not bold (the mock-up's h1-h3 are
+   weight 400). One rule for the whole site, so the many card titles that
+   set their own weight follow it. */
+h1, h2, h3, .section-heading { font-weight: 400 !important; }
+
+/* Light theme: white panels on a white landscape need only a faint lift,
+   not the dark theme's deep glow; the gold title glow is a night effect. */
+html[data-theme="light"] section:not(:has(.svc-card)) { box-shadow: 0 0 26px 1px rgba(60, 50, 30, .10); }
+html[data-theme="light"] header h1 { text-shadow: none; }
+/* On a phone the brand name stays on one line ("NZ" was left alone on a
+   second line at 390 px). */
+@media (max-width: 600px) {
+  .page-home header h1 { font-size: min(40px, 8.4vw); }
+  .page-home header h1 { white-space: nowrap; }
+  .page-home header h1 .brand-ru { font-size: .62em; }
 }
