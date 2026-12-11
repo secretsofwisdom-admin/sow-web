@@ -16,7 +16,7 @@
 
    Use: SowLandscape.mount({lat, lon, timeZone, ground, onReady, onError,
    onLight, onSun}) returns {setPlace, setGround, setNav, setProbe,
-   renderAt, destroy}. */
+   setScroll, renderAt, destroy}. */
 (function () {
 'use strict'
 const here = document.currentScript ? document.currentScript.src : ''
@@ -537,7 +537,8 @@ function mount(opts){
  band.width=4;band.height=1
  const bandCtx=band.getContext('2d')
  const toneCtx=tone.getContext('2d',{willReadFrequently:true})
- let join=1,drawn=false
+ // How far the page above has scrolled: the scene moves up with it.
+ let join=1,drawn=false,shift=0
  function ground(colour){box.style.background=colour}
  function paintTail(){
   if(!drawn)return
@@ -559,10 +560,11 @@ function mount(opts){
   mist.fillStyle=rise;mist.fillRect(0,0,64,128)
  }
  function place(){
-  const height=box.clientWidth*H/W,top=height*5/6
-  const tall=Math.max(height-top,box.clientHeight-top)+1
+  const height=box.clientWidth*H/W,top=height*5/6-shift
+  const tall=Math.max(height/6,box.clientHeight-top)+1
+  canvas.style.transform=shift?'translateY('+-shift+'px)':''
   tail.style.top=top+'px';tail.style.height=tall+'px'
-  join=Math.min(1,(height-top)/tall)
+  join=Math.min(1,height/6/tall)
   paintTail()
  }
  // The site's menu above the app (the page that frames it), for the light
@@ -598,7 +600,10 @@ function mount(opts){
   setGround:ground,
   setNav:nav,
   // A rectangle of the window, in CSS pixels.
-  setProbe(x,y,w,h){const k=W/Math.max(1,box.clientWidth);scene.setProbe(x*k,y*k,w*k,h*k)},
+  setProbe(x,y,w,h){const k=W/Math.max(1,box.clientWidth);scene.setProbe(x*k,(y+shift)*k,w*k,h*k)},
+  // The scene scrolls with a page that carries it at its top (the phone's
+  // calendar): moved up by so many CSS pixels, the mist below following.
+  setScroll(y){y=Math.max(0,+y||0);if(y===shift)return;shift=y;place()},
   renderAt:scene.renderAt,
   destroy(){
    scene.destroy();removeEventListener('resize',place);nav(null);box.remove()
