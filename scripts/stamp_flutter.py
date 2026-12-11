@@ -25,6 +25,11 @@ screen. FontManifest.json itself is served max-age=0, so the new address is
 always seen. A Cache-Control rule in _headers does not help: the four hours
 are the zone's Browser Cache TTL, which overrides it on the main domain.
 
+The calendar's living landscape is stamped too (2026-12-10):
+  index.html -> window.sowLandscapeV = "<hash of every file in landscape/>"
+The app adds it to the address of landscape/landscape.js, which adds it to
+its pictures' addresses. Only an app that has a landscape/ folder.
+
 Idempotent: a second run changes nothing.
 """
 import hashlib
@@ -38,6 +43,7 @@ APPS = ["calc", "astro"]
 MAIN = re.compile(r'("mainJsPath":"main\.dart\.js)(\?v=[0-9a-f]+)?(")')
 BOOT = re.compile(r'(<script src="flutter_bootstrap\.js)(\?v=[0-9a-f]+)?(")')
 ICONS = re.compile(r'("asset":"fonts/MaterialIcons-Regular\.otf)(\?v=[0-9a-f]+)?(")')
+LANDSCAPE = re.compile(r'(window\.sowLandscapeV = ")[0-9a-f]*(")')
 
 
 def stamp(path: Path, pattern: re.Pattern, value: str) -> bool:
@@ -63,6 +69,21 @@ def main() -> int:
         changed |= stamp(base / "index.html", BOOT, md5(boot))
         icons = base / "assets" / "fonts" / "MaterialIcons-Regular.otf"
         changed |= stamp(base / "assets" / "FontManifest.json", ICONS, md5(icons))
+        scene = base / "landscape"
+        if scene.is_dir():
+            digest = hashlib.md5()
+            for item in sorted(p for p in scene.rglob("*") if p.is_file()):
+                digest.update(item.relative_to(scene).as_posix().encode())
+                digest.update(item.read_bytes())
+            value = digest.hexdigest()[:8]
+            index = base / "index.html"
+            text = index.read_text(encoding="utf-8")
+            new, count = LANDSCAPE.subn(lambda m: f"{m[1]}{value}{m[2]}", text)
+            if count != 1:
+                sys.exit(f"{index}: expected one window.sowLandscapeV, found {count}")
+            if new != text:
+                index.write_text(new, encoding="utf-8")
+                changed = True
         print(f"{app}: {'stamped' if changed else 'already current'}")
     return 0
 
