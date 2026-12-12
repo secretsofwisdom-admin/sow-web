@@ -630,9 +630,9 @@ function mount(opts){
  box.setAttribute('aria-hidden','true')
  box.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden;visibility:hidden'
  canvas.width=W;canvas.height=H
- canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:auto;display:block;pointer-events:none'
+ canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:auto;display:block;pointer-events:none;will-change:transform'
  tail.width=64;tail.height=128
- tail.style.cssText='position:absolute;left:0;width:100%;pointer-events:none'
+ tail.style.cssText='position:absolute;left:0;width:100%;pointer-events:none;will-change:transform'
  const mist=tail.getContext('2d'),tone=document.createElement('canvas'),band=document.createElement('canvas')
  tone.width=tone.height=1
  // Four columns: only the broad change of light from left to right is
@@ -641,19 +641,30 @@ function mount(opts){
  const bandCtx=band.getContext('2d')
  const toneCtx=tone.getContext('2d',{willReadFrequently:true})
  // How far the page above has scrolled: the scene moves up with it.
- let join=1,drawn=false,shift=0
+ let join=1,drawn=false,shift=0,one='0,0,0',wide=0,high=0,painted=-1,end=1,scrolls=false,reach=0
  function ground(colour){box.style.background=colour}
+ // The scene's lower edge, read once per painted frame of the scene —
+ // never while the page scrolls: reading pixels back from the large canvas
+ // on every scroll step made the phone's scrolling jerky (the owner,
+ // 2026-12-11).
+ function sampleTail(){
+  bandCtx.imageSmoothingQuality='high'
+  bandCtx.drawImage(canvas,0,H-12,W,12,0,0,4,1)
+  toneCtx.drawImage(canvas,0,H-12,W,12,0,0,1,1)
+  const [r,g,b]=toneCtx.getImageData(0,0,1,1).data
+  one=r+','+g+','+b;painted=-1
+ }
  function paintTail(){
   if(!drawn)return
+  // Nothing to repaint while the mist's proportions stay the same.
+  const key=Math.round(join*512)+'/'+Math.round(end*512)
+  if(key===painted)return
+  painted=key
   mist.globalCompositeOperation='source-over'
   mist.clearRect(0,0,64,128)
   mist.imageSmoothingQuality='high'
-  bandCtx.imageSmoothingQuality='high'
-  bandCtx.drawImage(canvas,0,H-12,W,12,0,0,4,1)
   mist.drawImage(band,0,0,4,1,-8,0,80,128)
-  toneCtx.drawImage(canvas,0,H-12,W,12,0,0,1,1)
-  const [r,g,b]=toneCtx.getImageData(0,0,1,1).data,one=r+','+g+','+b
-  const gather=mist.createLinearGradient(0,join*128,0,128)
+  const gather=mist.createLinearGradient(0,join*128,0,Math.max(join*128+1,end*128))
   gather.addColorStop(0,'rgba('+one+',.25)');gather.addColorStop(1,'rgba('+one+',.9)')
   mist.fillStyle=gather;mist.fillRect(0,0,64,128)
   // Nothing at the top, everything from the scene's lower edge down.
@@ -662,13 +673,25 @@ function mount(opts){
   for(let k=0;k<=8;k++){const u=k/8;rise.addColorStop(u,'rgba(0,0,0,'+u*u*(3-2*u)+')')}
   mist.fillStyle=rise;mist.fillRect(0,0,64,128)
  }
- function place(){
-  const height=box.clientWidth*H/W,top=height*5/6-shift
-  const tall=Math.max(height/6,box.clientHeight-top)+1
-  canvas.style.transform=shift?'translateY('+-shift+'px)':''
+ // The box is measured and the mist laid out when the window changes. A
+ // scroll step only moves the two canvases (a transform: no layout, no
+ // repainting), so the page above scrolls smoothly on a phone. On a page
+ // that scrolls the mist is longer by the scene's height, so that it still
+ // reaches the window's lower edge when the scene has scrolled away; its
+ // look at rest is the same as on a page that never scrolls.
+ function measure(){
+  wide=box.clientWidth;high=box.clientHeight
+  const height=wide*H/W,top=height*5/6
+  const rest=Math.max(height/6,high-top)+1
+  reach=scrolls?height:0
+  const tall=rest+reach
   tail.style.top=top+'px';tail.style.height=tall+'px'
-  join=Math.min(1,height/6/tall)
-  paintTail()
+  join=Math.min(1,height/6/tall);end=rest/tall
+  paintTail();place()
+ }
+ function place(){
+  canvas.style.transform=shift?'translate3d(0,'+-shift+'px,0)':''
+  tail.style.transform=shift?'translate3d(0,'+-Math.min(shift,reach)+'px,0)':''
  }
  // The site's menu above the app (the page that frames it), for the light
  // theme's evening paper. Null gives the menu its own colour back.
@@ -688,15 +711,15 @@ function mount(opts){
  ground(opts.ground||'#071A2B')
  box.append(canvas,tail)
  document.body.insertBefore(box,document.body.firstChild)
- place()
- addEventListener('resize',place)
+ measure()
+ addEventListener('resize',measure)
  const scene=create(canvas,{
   lat:opts.lat,lon:opts.lon,timeZone:opts.timeZone,
   onReady(){box.style.visibility='visible';if(opts.onReady)opts.onReady()},
   onError(message){box.style.visibility='hidden';if(opts.onError)opts.onError(message)},
   onLight:opts.onLight,
   onSun:opts.onSun,
-  onFrame(){drawn=true;paintTail()}
+  onFrame(){drawn=true;sampleTail();paintTail()}
  })
  const layer={
   setPlace:scene.setPlace,
@@ -706,11 +729,11 @@ function mount(opts){
   setProbe(x,y,w,h){const k=W/Math.max(1,box.clientWidth);scene.setProbe(x*k,(y+shift)*k,w*k,h*k)},
   // The scene scrolls with a page that carries it at its top (the phone's
   // calendar): moved up by so many CSS pixels, the mist below following.
-  setScroll(y){y=Math.max(0,+y||0);if(y===shift)return;shift=y;place()},
+  setScroll(y){y=Math.max(0,+y||0);if(y===shift)return;shift=y;if(!scrolls){scrolls=true;measure()}else place()},
   setMonkeyLight:scene.setMonkeyLight,
   renderAt:scene.renderAt,
   destroy(){
-   scene.destroy();removeEventListener('resize',place);nav(null);box.remove()
+   scene.destroy();removeEventListener('resize',measure);nav(null);box.remove()
    if(mounted===layer)mounted=undefined
   }
  }

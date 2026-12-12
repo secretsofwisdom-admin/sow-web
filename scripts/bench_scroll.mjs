@@ -9,7 +9,7 @@
 // 2 fps, so its timings are meaningless.
 //
 // usage: node scripts/bench_scroll.mjs <url> <label> [--w=1440 --h=900]
-//          [--luopan=off] [--trace] [--shot] [--headful] [--out=DIR]
+//          [--luopan=off] [--cpu=N] [--trace] [--shot] [--headful] [--out=DIR]
 //   --luopan=off  stores the BaZi app's "Background Luopan" switch as off first
 //   --trace       writes <label>.trace.json (Chrome trace; GPU vs main thread)
 //   --shot        writes <label>.png after the runs (scroll ends at the top)
@@ -84,6 +84,8 @@ for (let i = 0; i < 120; i++) {
   if (ok) break;
 }
 await sleep(6000); // fonts, images, first frames settle
+// --cpu=N slows the main thread N times (a rough stand-in for a phone).
+if (opt.cpu) await send('Emulation.setCPUThrottlingRate', { rate: +opt.cpu });
 
 const gpu = await ev(`(()=>{const c=document.createElement('canvas').getContext('webgl2');const e=c.getExtension('WEBGL_debug_renderer_info');return e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()`);
 
