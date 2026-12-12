@@ -16,7 +16,7 @@
 
    Use: SowLandscape.mount({lat, lon, timeZone, ground, onReady, onError,
    onLight, onSun}) returns {setPlace, setGround, setNav, setProbe,
-   setScroll, renderAt, destroy}. */
+   setScroll, setMonkeyLight, renderAt, destroy}. */
 (function () {
 'use strict'
 const here = document.currentScript ? document.currentScript.src : ''
@@ -99,6 +99,11 @@ function statics(){
 function branch(hour){return Math.floor((hour+1)/2)%12}
 const paper=['rat','ox','tiger','rabbit','dragon','snake','horse','goat','monkey','rooster','dog','pig'].map((name,i)=>'animals/'+String(i+1).padStart(2,'0')+'-'+name+'.png')
 const sizes=[86,184,178,84,270,121,218,145,150,137,151,150]
+// The Monkey's back light (the owner's sketch, 2026-12-11), in screen
+// pixels and shares: the line's width and strength, the glow outside it,
+// the share left on the back and the feather of the back's line.
+const RIM_WIDTH=1.25,RIM_ALPHA=1,GLOW_RADIUS=2.5,GLOW_ALPHA=.5,SHADE=1,TAIL_SHARE=.7
+const RIM_COLOUR='rgb(250,226,160)',GLOW_COLOUR='232,200,139'
 // Drop the pale paper between brushstrokes so the sky shows through.
 function brushLayer(im,dragon){
  const layer=document.createElement('canvas')
@@ -315,6 +320,35 @@ function create(canvas,opts){
  const edgeMask=document.createElement('canvas')
  edgeMask.width=edgeMask.height=162
  const edgeCtx=edgeMask.getContext('2d')
+ // For the Monkey in the phone panorama: two work canvases and three maps
+ // in the sheet's own layout (the figure is drawn mirrored: the back is
+ // its left side, the tail its lower right). zones[0] — where the outline
+ // is lit whatever side the Sun stands on: the crown, the shoulder and the
+ // curve of the tail in full, dying away down the back to nothing at the
+ // loin. zones[1] — the figure's own shadows that are deepened: under the
+ // chin and between the arm and the body. zones[2] keeps the Sun's own
+ // edge off the branch.
+ const work=[0,1].map(()=>{const k=document.createElement('canvas');k.width=k.height=162;return k})
+ const workCtx=work.map(k=>k.getContext('2d'))
+ const zones=[0,1,2].map(()=>{const k=document.createElement('canvas');k.width=k.height=162;return k})
+ {
+  const step=(a,b,v)=>{v=cl((v-a)/(b-a));return v*v*(3-2*v)}
+  const spot=(u,v,cu,cv,ru,rv)=>1-step(.35,1,Math.hypot((u-cu)/ru,(v-cv)/rv))
+  const full=zones[0].getContext('2d'),dark=zones[1].getContext('2d')
+  const f=full.createImageData(162,162),g=dark.createImageData(162,162)
+  const body=zones[2].getContext('2d'),e=body.createImageData(162,162)
+  for(let py=0;py<162;py++)for(let px=0;px<162;px++){
+   const u=px/162,v=py/162,k=(py*162+px)*4
+   const head=(1-step(.2,.28,v))*(1-step(.56,.64,u))
+   const tail=step(.74,.8,v)*step(.33,.4,u)
+   const back=step(.18,.24,v)*(1-step(.27,.48,v))*(1-step(.36,.44,u))
+   f.data[k+3]=255*Math.max(head,TAIL_SHARE*tail,back)
+   g.data[k+3]=255*Math.max(spot(u,v,.545,.285,.1,.085),spot(u,v,.47,.545,.115,.1))
+   e.data[k+3]=255*(1-step(.5,.57,v))
+  }
+  full.putImageData(f,0,0);dark.putImageData(g,0,0);body.putImageData(e,0,0)
+ }
+ let monkeyLight=false
  const fur=sprite.getContext('2d')
  fur.imageSmoothingQuality='high'
  // The scene always follows a clock here, so a boundary is always crossed
@@ -398,6 +432,15 @@ function create(canvas,opts){
   fur.drawImage(sheet.layer||sheet,sx,sy,sw,sh,0,0,162,162)
   fur.filter='none'
   fur.save();fur.globalCompositeOperation='source-atop'
+  if(tree&&monkeyLight){
+   // The figure's own shadows a little deeper: the brushwork multiplied by
+   // itself keeps its texture; laid on only inside the two shadow spots.
+   const shade=workCtx[0]
+   shade.globalCompositeOperation='source-over';shade.clearRect(0,0,162,162);shade.drawImage(sprite,0,0)
+   shade.globalCompositeOperation='multiply';shade.drawImage(sprite,0,0)
+   shade.globalCompositeOperation='destination-in';shade.drawImage(zones[1],0,0)
+   fur.globalAlpha=SHADE;fur.drawImage(work[0],0,0);fur.globalAlpha=1
+  }
   const g=fur.createLinearGradient(18,22,136,132)
   g.addColorStop(0,'rgba(255,229,172,'+(.1*sun)+')')
   g.addColorStop(1,'rgba(40,29,55,'+(.1+.17*dx*sun)+')')
@@ -419,13 +462,71 @@ function create(canvas,opts){
   rim.addColorStop(0,"rgba(188,220,255,"+(.075*night+.105*power)+")")
   rim.addColorStop(1,"rgba(188,220,255,0)")
   fur.fillStyle=rim;fur.fillRect(0,0,162,162)
-  fur.fillStyle="rgba(255,189,123,"+(.24*warm*cl(1-Math.hypot(x-1627,y-247)/1050))+")";fur.fillRect(0,0,162,162);fur.restore()
+  fur.fillStyle="rgba(255,189,123,"+(.24*warm*cl(1-Math.hypot(x-1627,y-247)/1050))+")";fur.fillRect(0,0,162,162)
+  // The Monkey sits against the tree and merged with it (the owner,
+  // 2026-12-11): a soft back light from where the Sun really stands. The
+  // figure minus itself moved away from the Sun leaves the edge that faces
+  // it, widest where the outline looks straight at the Sun and gone where
+  // it turns away; the far side keeps its own fur. Honey gold #E8C88B,
+  // about one phone pixel wide; it goes out as the Sun sinks under the
+  // horizon. Sizes are in screen pixels.
+  let backlight=0,unit=1
+  if(tree&&monkeyLight){
+   backlight=cl((a+3)/4)
+   if(backlight>.001){
+    unit=W/(canvas.getBoundingClientRect().width||W)
+    const from=Math.atan2(ground-h/2-y,cx-x),reach=RIM_WIDTH*unit*162/w
+    // The edge that faces the Sun (the figure is drawn mirrored, so the
+    // shift is mirrored too).
+    edgeCtx.globalCompositeOperation='source-over'
+    edgeCtx.clearRect(0,0,162,162)
+    edgeCtx.drawImage(sprite,0,0)
+    edgeCtx.globalCompositeOperation='destination-out'
+    edgeCtx.drawImage(sprite,-reach*cos(from),reach*sin(from))
+    edgeCtx.globalCompositeOperation='destination-in'
+    edgeCtx.drawImage(zones[2],0,0)
+    // The whole outline, a band of the same width: the figure minus the
+    // figure worn away from eight sides.
+    const [worn,band]=workCtx
+    // The brushwork is a little transparent everywhere; laid over itself
+    // it becomes a solid shape, so that only the outline is worn off.
+    band.globalCompositeOperation='source-over';band.clearRect(0,0,162,162)
+    for(let n=0;n<8;n++)band.drawImage(sprite,0,0)
+    worn.globalCompositeOperation='source-over';worn.clearRect(0,0,162,162);worn.drawImage(work[1],0,0)
+    worn.globalCompositeOperation='destination-in'
+    for(let n=0;n<8;n++)worn.drawImage(work[1],reach*cos(n*PI/4),reach*sin(n*PI/4))
+    function outline(zone){
+     band.globalCompositeOperation='source-over';band.clearRect(0,0,162,162);band.drawImage(sprite,0,0)
+     band.globalCompositeOperation='destination-out';band.drawImage(work[0],0,0)
+     band.globalCompositeOperation='destination-in';band.drawImage(zone,0,0)
+    }
+    edgeCtx.globalCompositeOperation='source-over'
+    outline(zones[0]);edgeCtx.drawImage(work[1],0,0)
+    edgeCtx.globalCompositeOperation='source-in'
+    edgeCtx.fillStyle=RIM_COLOUR
+    edgeCtx.fillRect(0,0,162,162)
+    fur.globalAlpha=RIM_ALPHA*backlight
+    fur.drawImage(edgeMask,0,0)
+    fur.globalAlpha=1
+   }
+  }
+  fur.restore()
   if(summit){
    // Draw behind the ridge so the lower coil disappears behind the peaks.
    c.save();c.globalAlpha=.94*opacity;c.drawImage(sprite,X,Y,w,h)
    c.restore()
   }else if(tree){
-   b.translate(X+w,Y);b.scale(-1,1);b.drawImage(sprite,0,0,w,h)
+   b.translate(X+w,Y);b.scale(-1,1)
+   if(backlight>.001){
+    // A faint glow along the lit edge only: the edge's own shadow (the
+    // edge itself is drawn far outside the canvas, the shadow brought back).
+    const far=4*W
+    b.save();b.shadowOffsetX=far;b.shadowOffsetY=0
+    b.shadowColor='rgba('+GLOW_COLOUR+','+GLOW_ALPHA*backlight+')';b.shadowBlur=GLOW_RADIUS*unit
+    b.drawImage(edgeMask,far,0,w,h)
+    b.restore()
+   }
+   b.drawImage(sprite,0,0,w,h)
   }else b.drawImage(sprite,X,Y,w,h)
   b.restore()
  }
@@ -505,6 +606,8 @@ function create(canvas,opts){
    if(img&&start!==undefined)try{measure()}catch(error){}
   },
   // Stops the clock and draws one moment (checks and previews only).
+  // The Monkey's back light, for the phone's panorama only.
+  setMonkeyLight(on){on=!!on;if(on===monkeyLight)return;monkeyLight=on;if(img&&start!==undefined)try{render()}catch(error){}},
   renderAt(ms){live=false;clearTimeout(liveTimer);probed=-1;setup(ms)},
   destroy(){gone=true;live=false;clearTimeout(liveTimer);document.removeEventListener('visibilitychange',visibility)}
  }
@@ -604,6 +707,7 @@ function mount(opts){
   // The scene scrolls with a page that carries it at its top (the phone's
   // calendar): moved up by so many CSS pixels, the mist below following.
   setScroll(y){y=Math.max(0,+y||0);if(y===shift)return;shift=y;place()},
+  setMonkeyLight:scene.setMonkeyLight,
   renderAt:scene.renderAt,
   destroy(){
    scene.destroy();removeEventListener('resize',place);nav(null);box.remove()
