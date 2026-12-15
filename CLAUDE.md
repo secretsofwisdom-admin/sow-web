@@ -107,6 +107,9 @@ Static website for "Secrets of Wisdom · NZ" — feng shui, astrology, spatial d
 - Owner: scrolling of the phone calendar is not smooth in Chrome on her iPhone. Never reproduced (Mac headless Chrome holds 60 fps). Found and removed: every scroll step read a pixel back from the landscape canvas, changed the mist's layout and repainted it; now a step only moves the two canvases. Only `calc/` changed (+ `--cpu=N` option in `scripts/bench_scroll.mjs`). Details: `BaziCalculator/CLAUDE.md` ("Phone calendar: scroll steps only move the landscape").
 - Checked live: files equal the local build; 390 × 844 at rest and three scroll positions equal the local preview. **The owner confirmed on 2026-12-13, in Chrome on her iPhone: scrolling is smooth now («теперь плавный»).**
 
+## Phone calendar, second mock-up: city field, local time, month and year fields (2026-12-13; NOT published, local preview only)
+- Draft in worktree `/Users/nadin_zn-lo/Claude/BaziCalculator-mobile`, branch `calendar-location-date` (uncommitted); details, checks and the points waiting for the owner in its `CLAUDE.md`. Mock-up and previews: `AI Work/Bazi with GPT/output/BaZi-Landscape-v19-previews/mobile-calendar-location-date-reference.png`, `mobile-location-date-*.png`. No site file changed; `calc/` here is still the live build. Publish only on the owner's word after she has looked.
+
 ## Sign in / Кабинет in the menu (2026-12-08, the owner; live since 2026-12-09, sow-web 1e7192f; checked live signed out: `/ru/calculator` at 1440 px shows «Войти» → `account.html?next=ru/calculator.html`, 215 px to DARK; not checked live: signed in, a phone)
 - Owner's choices from previews on the live page: **one item** (the separate «Кабинет» link is gone) after «Подписаться», and **the row moved left next to the logo**.
 - Markup `span.nav-acct` in all 16 navs: `a.nav-auth` (door-arrow + «Войти» / person + «Кабинет» + caret, spans `nav.signIn` / `nav.account`) and `span.acct-menu` (`nav.myCharts` link, `button.acct-signout` `nav.signOut`). `script.js` asks `/api/account/me` (cookie is HttpOnly) and sets `.is-out` / `.is-in`; until then the item is `visibility: hidden`. Signed out: `account.html?next=<page>` (`ru/…` included). Signed in: click / Space / ↓ opens the list (`aria-expanded`), Escape or a click elsewhere closes, ↑↓ move. «Выйти» = `POST /api/auth/logout`, then reload on account and calculator pages (BaZi restores its chart), elsewhere the item turns back to «Войти» (the astrology app would lose its chart on a reload). Current-page marking skips the list's links; the drawer's close-on-tap skips the trigger while it opens the list.
@@ -439,3 +442,6 @@ fonts/           - EBGaramond-Subset.ttf (variable, self-hosted)
 functions/api/contact.js - Email sending via Resend
 wrangler.jsonc   - Cloudflare config
 ```
+
+## Phone calendar: twelve new animals (2026-12-15; NOT published, local preview only)
+- Fourth brief, pack `AI Work/Bazi with GPT/output/BaZi-Mobile-Zodiac-12/`. Draft in worktree `BaziCalculator-mobile`, branch `calendar-location-date` (uncommitted); details in its `CLAUDE.md`. Previews `mobile-zodiac-*.png` in `BaZi-Landscape-v19-previews/`. No site file changed; `calc/` here is still the live build. Publish only on the owner's word.
