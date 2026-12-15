@@ -123,9 +123,10 @@ Static website for "Secrets of Wisdom · NZ" — feng shui, astrology, spatial d
 - Checked live in headless Chrome at 1440 × 900, both themes: equal to the local build pixel for pixel. For up to about a minute after the push the page still served the old app. Not checked: a phone.
 - Any branch of BaziCalculator cut before ebdf44d (`distant-mergers`, `chart-summary`) must be put on top of `master` before `calc/` is built from it, or this disappears from the site.
 
-## Day planner «Подробнее» v2 in the Chinese calendar (2026-12-15; preview approved by the owner the same day, «Да, согласую»; NOT committed, NOT published, waits for her word to publish)
+## Day planner «Подробнее» v2 in the Chinese calendar (2026-12-15; live since 2026-12-15, sow-web a1fa4b5, built from BaziCalculator 4ea23a2, on the owner's «Да, публикуй»)
 - Work: worktree `/Users/nadin_zn-lo/Claude/BaziCalculator-day-planner`, branch `day-planner-v2` (from BaziCalculator eb1388c); details, checks and open points in its `CLAUDE.md` ("Day planner in the calendar's day panel"). Source pack: `AI Work/Bazi with GPT/design-system/mockups/2026-12-15-day-v2/`; frames: `…/2026-12-15-day-v2-implementation/`.
-- `calc/` here is still the live build. Local preview: launch entry `day-planner-9451`, `http://localhost:9451/day-preview.html`.
+- Only `calc/` changed. Checked live in headless Chrome: `main.dart.js` equals the local build; 390 px RU light and EN dark, 1440 × 900 RU light and EN dark. Not checked: a real phone, Safari. The officers' texts are the pack's drafts (the correction column of `Officers.csv` is empty). Notes a visitor writes stay in that browser (localStorage).
+- Any branch of BaziCalculator cut before 4ea23a2 (`chart-summary`) must be put on top of `master` before `calc/` is built from it.
 
 ## Sign in / Кабинет in the menu (2026-12-08, the owner; live since 2026-12-09, sow-web 1e7192f; checked live signed out: `/ru/calculator` at 1440 px shows «Войти» → `account.html?next=ru/calculator.html`, 215 px to DARK; not checked live: signed in, a phone)
 - Owner's choices from previews on the live page: **one item** (the separate «Кабинет» link is gone) after «Подписаться», and **the row moved left next to the logo**.
