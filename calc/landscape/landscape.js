@@ -16,7 +16,7 @@
 
    Use: SowLandscape.mount({lat, lon, timeZone, ground, onReady, onError,
    onLight, onSun}) returns {setPlace, setGround, setNav, setProbe,
-   setScroll, setMonkeyLight, renderAt, destroy}. */
+   setScroll, setHeader, setMonkeyLight, renderAt, destroy}. */
 (function () {
 'use strict'
 const here = document.currentScript ? document.currentScript.src : ''
@@ -102,6 +102,22 @@ const sizes=[86,184,178,84,270,121,218,145,150,137,151,150]
 // The Monkey's back light (the owner's sketch, 2026-12-11), in screen
 // pixels and shares: the line's width and strength, the glow outside it,
 // the share left on the back and the feather of the back's line.
+// The phone's own drawings (the owner's pack BaZi-Mobile-Zodiac-12,
+// 2026-12-15; files from tool/mobile_zodiac/make_mobile_zodiac.py): a cliff
+// with a maple in the foreground and twelve colour animals on it. For each
+// animal: the width of its drawn figure, the centre of the figure and the
+// line its feet stand on, all in the scene's own pixels (1813 wide; 4.65 of
+// them are one CSS pixel on a 390 px phone). The Dragon lies on the right
+// peak behind the ridge, the Monkey sits on the maple's branch, the others
+// stand on the cliff's upper plane.
+const CLIFF=[773,305,1040,565],PLANE=533
+const PHONE=[[200,1345,PLANE],[440,1330,PLANE+2],[430,1330,PLANE+2],[170,1350,PLANE],[480,1560,440],[250,1340,PLANE+3],
+ [465,1325,PLANE+2],[428,1330,PLANE+2],[240,1660,400],[215,1345,PLANE+2],[250,1345,PLANE+2],[350,1335,PLANE+2]]
+let phoneLoading
+function phoneAssets(){
+ return phoneLoading??=Promise.all([picture('mobile/cliff.png'),...paper.map(file=>picture('mobile/'+file))])
+  .then(([cliff,...animals])=>({cliff,animals})).catch(error=>{phoneLoading=undefined;throw error})
+}
 const RIM_WIDTH=1.25,RIM_ALPHA=1,GLOW_RADIUS=2.5,GLOW_ALPHA=.5,SHADE=1,TAIL_SHARE=.7
 const RIM_COLOUR='rgb(250,226,160)',GLOW_COLOUR='232,200,139'
 // Drop the pale paper between brushstrokes so the sky shows through.
@@ -395,11 +411,89 @@ function create(canvas,opts){
  function animal(m,x,y,a,night,mo,day,warm){
   const hour=Number(stamp(Math.floor(m)).slice(0,2)),current=branch(hour)
   const change=transition(m,current)
-  if(!change)return paintAnimal(current,1,x,y,a,night,mo,day,warm)
+  const paint=monkeyLight&&phoneArt?paintPhone:paintAnimal
+  if(paint===paintPhone)paintCliff(x,y,a,mo,day,warm)
+  if(!change)return paint(current,1,x,y,a,night,mo,day,warm)
   const {from,to,mix,phase}=change
-  paintAnimal(from,1-mix,x,y,a,night,mo,day,warm)
-  paintAnimal(to,mix,x,y,a,night,mo,day,warm)
+  paint(from,1-mix,x,y,a,night,mo,day,warm)
+  paint(to,mix,x,y,a,night,mo,day,warm)
   drift(phase,day,mo.light.strength)
+ }
+ // ─── The phone's panorama: the cliff and its animals ──────────────────
+ // The light is the scene's own: the same warm and cool sides by the Sun's
+ // place, the same night blue thinned by moonlight, the same evening glow
+ // and the same pale edge towards the Moon as on the wide page's animals.
+ let phoneArt=null
+ const pf=document.createElement('canvas'),pfx=pf.getContext('2d')
+ const pe=document.createElement('canvas'),pex=pe.getContext('2d')
+ function lit(im,ctx,bw,bh,x,y,a,mo,day,warm,deep){
+  const power=mo.light.strength,sun=cl((a+1)/10),dx=cl((1630-x)/850)
+  ctx.globalCompositeOperation='source-over'
+  if(power>.001)ctx.filter='contrast('+(1+.23*power)+') saturate('+(1+.46*power)+')'
+  ctx.drawImage(im,0,0,bw,bh);ctx.filter='none'
+  ctx.globalCompositeOperation='source-atop'
+  const g=ctx.createLinearGradient(bw*.11,bh*.14,bw*.84,bh*.81)
+  g.addColorStop(0,'rgba(255,229,172,'+(.1*sun)+')')
+  g.addColorStop(1,'rgba(40,29,55,'+(.1+.17*dx*sun)+')')
+  ctx.fillStyle=g;ctx.fillRect(0,0,bw,bh)
+  ctx.fillStyle='rgba(2,13,44,'+(deep*(1-day)*(1-.67*power))+')';ctx.fillRect(0,0,bw,bh)
+  ctx.fillStyle='rgba(255,189,123,'+(.24*warm*cl(1-Math.hypot(x-1627,y-247)/1050))+')';ctx.fillRect(0,0,bw,bh)
+ }
+ // The edge of a figure that looks towards a light: the figure less itself
+ // moved away from the light, in the light's colour.
+ function edge(im,bw,bh,tx,ty,colour,alpha){
+  if(alpha<=.001)return
+  pe.width=bw;pe.height=bh
+  pex.drawImage(im,0,0,bw,bh)
+  pex.globalCompositeOperation='destination-out';pex.drawImage(im,tx,ty,bw,bh)
+  pex.globalCompositeOperation='source-in';pex.fillStyle=colour;pex.fillRect(0,0,bw,bh)
+  pfx.globalCompositeOperation='source-atop';pfx.globalAlpha=alpha;pfx.drawImage(pe,0,0);pfx.globalAlpha=1
+ }
+ function paintCliff(x,y,a,mo,day,warm){
+  const im=phoneArt.cliff,[X,Y,w,h]=CLIFF
+  pf.width=w;pf.height=h
+  lit(im,pfx,w,h,x,y,a,mo,day,warm,.6)
+  b.save();b.globalCompositeOperation='source-over';b.drawImage(pf,X,Y);b.restore()
+ }
+ function paintPhone(i,opacity,x,y,a,night,mo,day,warm){
+  if(opacity<=0)return
+  const im=phoneArt.animals[i],[w,cx,ground]=PHONE[i]
+  const bw=im.naturalWidth,bh=im.naturalHeight,h=w*bh/bw,X=cx-w/2,Y=ground-h
+  const summit=i===4,branch=i===8,power=mo.light.strength,sun=cl((a+1)/10)
+  pf.width=bw;pf.height=bh
+  // The small ones (Rat, Rabbit) keep more of their own tone at night, so
+  // that the figure and the ears still read before dawn.
+  lit(im,pfx,bw,bh,x,y,a,mo,day,warm,summit?.45:i===0||i===3?.4:.52)
+  // Towards the Moon, as wide as on the wide page's figures.
+  const moon=Math.atan2(ground-h/2-mo.light.y,cx-mo.light.x),reach=2.5*bw/162
+  edge(im,bw,bh,reach*cos(moon),reach*sin(moon),'rgb(222,241,255)',.62*power)
+  if(branch){
+   // The Monkey against the foliage: a thin honey light on the side the
+   // Sun stands on (its face and fore paw by day), going out as the Sun
+   // sinks under the horizon.
+   const back=cl((a+3)/4),from=Math.atan2(ground-h/2-y,cx-x)
+   const unit=W/(canvas.getBoundingClientRect().width||W),line=RIM_WIDTH*unit*bw/w
+   edge(im,bw,bh,line*cos(from),line*sin(from),RIM_COLOUR,RIM_ALPHA*back)
+  }
+  if(summit){
+   // The lower coils go out into the peak's own haze.
+   pfx.globalCompositeOperation='destination-out'
+   const fade=pfx.createLinearGradient(0,bh*.58,0,bh)
+   fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.92)')
+   pfx.fillStyle=fade;pfx.fillRect(0,0,bw,bh)
+   c.save();c.globalAlpha=.96*opacity;c.drawImage(pf,X,Y,w,h);c.restore()
+   return
+  }
+  b.save();b.globalAlpha=opacity;b.globalCompositeOperation='source-over'
+  if(!branch){
+   // Where the feet meet the stone.
+   b.save();b.translate(cx+w*.03,ground-3);b.rotate(-.02);b.scale(w*.47,13)
+   const s=b.createRadialGradient(0,0,0,0,0,1)
+   s.addColorStop(0,'rgba(38,21,26,'+(.4+.14*sun+.12*power)+')');s.addColorStop(1,'rgba(38,21,26,0)')
+   b.fillStyle=s;b.fillRect(-1,-1,2,2);b.restore()
+  }
+  b.drawImage(pf,X,Y,w,h)
+  b.restore()
  }
  function paintAnimal(i,opacity,x,y,a,night,mo,day,warm){
   if(opacity<=0)return
@@ -607,7 +701,18 @@ function create(canvas,opts){
   },
   // Stops the clock and draws one moment (checks and previews only).
   // The Monkey's back light, for the phone's panorama only.
-  setMonkeyLight(on){on=!!on;if(on===monkeyLight)return;monkeyLight=on;if(img&&start!==undefined)try{render()}catch(error){}},
+  setMonkeyLight(on){
+   on=!!on;if(on===monkeyLight)return;monkeyLight=on
+   const again=()=>{if(!gone&&img&&start!==undefined)try{render()}catch(error){}}
+   // The phone's drawings are fetched when a phone page first asks; until
+   // they are there the wide page's animals stand in.
+   // A failed fetch is tried again every three seconds while a phone page
+   // still wants the drawings (seen on the preview: one lost request left
+   // the wide page's Rabbit with no cliff for good).
+   const fetchArt=()=>{if(gone||!monkeyLight||phoneArt)return;phoneAssets().then(art=>{phoneArt=art;again()},()=>setTimeout(fetchArt,3000))}
+   if(on)fetchArt()
+   again()
+  },
   renderAt(ms){live=false;clearTimeout(liveTimer);probed=-1;setup(ms)},
   destroy(){gone=true;live=false;clearTimeout(liveTimer);document.removeEventListener('visibilitychange',visibility)}
  }
@@ -632,6 +737,13 @@ function mount(opts){
  canvas.width=W;canvas.height=H
  canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:auto;display:block;pointer-events:none;will-change:transform'
  tail.width=64;tail.height=128
+ // The sky above the scene, behind the site's menu (the phone's page): the
+ // scene's top rows as they are lit now, drawn upwards.
+ const head=document.createElement('canvas')
+ head.width=4;head.height=1
+ head.style.cssText='position:absolute;left:0;top:0;width:100%;height:0;pointer-events:none;will-change:transform'
+ const headCtx=head.getContext('2d',{willReadFrequently:true})
+ let lift=0,header=false,headerLight=false,headerDark=false,navFill=null,navButton=null
  tail.style.cssText='position:absolute;left:0;width:100%;pointer-events:none;will-change:transform'
  const mist=tail.getContext('2d'),tone=document.createElement('canvas'),band=document.createElement('canvas')
  tone.width=tone.height=1
@@ -653,6 +765,14 @@ function mount(opts){
   toneCtx.drawImage(canvas,0,H-12,W,12,0,0,1,1)
   const [r,g,b]=toneCtx.getImageData(0,0,1,1).data
   one=r+','+g+','+b;painted=-1
+  if(lift){
+   headCtx.imageSmoothingQuality='high';headCtx.clearRect(0,0,4,1);headCtx.drawImage(canvas,0,0,W,6,0,0,4,1)
+   // How dark the sky is behind the menu's two buttons (they stand at the
+   // right): at night the light theme's buttons take the evening paper
+   // (#E6D9C1), or their dark gold letters are lost on the night sky.
+   const [r,g,b]=headCtx.getImageData(3,0,1,1).data,dark=.299*r+.587*g+.114*b<118
+   if(dark!==headerDark){headerDark=dark;paintNav()}
+  }
  }
  function paintTail(){
   if(!drawn)return
@@ -681,7 +801,7 @@ function mount(opts){
  // look at rest is the same as on a page that never scrolls.
  function measure(){
   wide=box.clientWidth;high=box.clientHeight
-  const height=wide*H/W,top=height*5/6
+  const height=wide*H/W,top=lift+height*5/6
   const rest=Math.max(height/6,high-top)+1
   reach=scrolls?height:0
   const tall=rest+reach
@@ -691,25 +811,56 @@ function mount(opts){
  }
  function place(){
   canvas.style.transform=shift?'translate3d(0,'+-shift+'px,0)':''
+  head.style.transform=canvas.style.transform
   tail.style.transform=shift?'translate3d(0,'+-Math.min(shift,reach)+'px,0)':''
  }
  // The site's menu above the app (the page that frames it), for the light
  // theme's evening paper. Null gives the menu its own colour back.
  // The second colour is for the menu's own two buttons (theme, language),
  // whose fill the site sets apart from the bar's.
- function nav(colour,button){
+ function nav(colour,button){navFill=colour;navButton=button;paintNav()}
+ // With the sky behind the menu the bar has no fill of its own while the
+ // page stands at its top; scrolled, it gets its fill back so the page's
+ // text never shows through it.
+ function paintNav(){
   try{
    if(parent===window)return
+   const clear=header&&shift<6
+   const colour=clear?'transparent':navFill
+   const button=clear?(headerLight?(headerDark?'rgba(230,217,193,.9)':'rgba(248,240,225,.42)'):'rgba(6,14,26,.34)'):navButton
    const style=parent.document.documentElement.style
    if(colour)style.setProperty('--nav-fill',colour);else style.removeProperty('--nav-fill')
+   const bar=parent.document.querySelector('nav')
+   if(bar){if(clear)bar.style.setProperty('border-bottom-color','transparent','important');else bar.style.removeProperty('border-bottom-color')}
    for(const control of parent.document.querySelectorAll('nav .lang-select,nav .theme-toggle')){
     if(button)control.style.setProperty('background-color',button,'important')
     else control.style.removeProperty('background-color')
    }
   }catch(error){}
  }
+ // The app's frame moved up under the site's menu, so the sky runs behind
+ // it. Returns the menu's height in CSS pixels (0 when there is no menu).
+ function setHeader(on,light){
+  on=!!on;headerLight=!!light
+  let tall=0
+  try{
+   if(parent!==window){
+    const wrap=parent.document.querySelector('.calc-wrapper'),bar=parent.document.querySelector('nav')
+    if(wrap&&bar){
+     if(on){wrap.style.setProperty('top','0','important');tall=bar.getBoundingClientRect().height}
+     else wrap.style.removeProperty('top')
+    }
+   }
+  }catch(error){}
+  if(!tall)on=false
+  header=on;lift=tall
+  head.style.height=lift+'px';canvas.style.top=lift+'px'
+  if(drawn)sampleTail()
+  measure();paintNav()
+  return tall
+ }
  ground(opts.ground||'#071A2B')
- box.append(canvas,tail)
+ box.append(head,canvas,tail)
  document.body.insertBefore(box,document.body.firstChild)
  measure()
  addEventListener('resize',measure)
@@ -725,15 +876,16 @@ function mount(opts){
   setPlace:scene.setPlace,
   setGround:ground,
   setNav:nav,
+  setHeader,
   // A rectangle of the window, in CSS pixels.
-  setProbe(x,y,w,h){const k=W/Math.max(1,box.clientWidth);scene.setProbe(x*k,(y+shift)*k,w*k,h*k)},
+  setProbe(x,y,w,h){const k=W/Math.max(1,box.clientWidth);scene.setProbe(x*k,Math.max(0,y+shift-lift)*k,w*k,h*k)},
   // The scene scrolls with a page that carries it at its top (the phone's
   // calendar): moved up by so many CSS pixels, the mist below following.
-  setScroll(y){y=Math.max(0,+y||0);if(y===shift)return;shift=y;if(!scrolls){scrolls=true;measure()}else place()},
+  setScroll(y){y=Math.max(0,+y||0);if(y===shift)return;const was=shift<6;shift=y;if(!scrolls){scrolls=true;measure()}else place();if(header&&was!==(shift<6))paintNav()},
   setMonkeyLight:scene.setMonkeyLight,
   renderAt:scene.renderAt,
   destroy(){
-   scene.destroy();removeEventListener('resize',measure);nav(null);box.remove()
+   scene.destroy();removeEventListener('resize',measure);setHeader(false);nav(null);box.remove()
    if(mounted===layer)mounted=undefined
   }
  }
