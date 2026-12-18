@@ -1,3 +1,7 @@
+# Internal notes stay local because Pages publishes the repository root.
+/CLAUDE.md
+/PORTAL_SETUP.md
+
 calculator.zip
 Deploy_web.md
 .tasks.json
