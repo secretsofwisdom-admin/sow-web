@@ -60,6 +60,7 @@ export async function calculatorPage(context, lang) {
   const summary = chart.pillars
     .map(([s, b], i) => `${text.columns[i]} ${i === 0 && chart.hourUnknown ? "?" : STEMS[s] + BRANCHES[b]}`)
     .join(" · ");
+  const address = `${origin}${url.pathname}?c=${encodeURIComponent(data)}`;
   const values = {
     "og:title": title,
     "twitter:title": title,
@@ -68,7 +69,7 @@ export async function calculatorPage(context, lang) {
     "og:image": image,
     "twitter:image": image,
     // Facebook and WhatsApp read the page named here instead of the link's.
-    "og:url": `${origin}${url.pathname}?c=${encodeURIComponent(data)}`,
+    "og:url": address,
   };
 
   const out = new HTMLRewriter()
@@ -84,6 +85,15 @@ export async function calculatorPage(context, lang) {
             { html: true }
           );
         }
+      },
+    })
+    // The page names the plain calculator as its main address, and a messenger
+    // that follows it shows the plain page's preview (2026-12-21, Telegram
+    // showed the medallion). A chart's page is its own main address; search
+    // engines are kept off it by the noindex below.
+    .on('link[rel="canonical"]', {
+      element(el) {
+        el.setAttribute("href", address);
       },
     })
     .transform(new Response(page.body, page));
