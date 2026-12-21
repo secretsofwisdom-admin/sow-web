@@ -28,28 +28,15 @@ function linkChart(data) {
   return found ? JSON.parse(found) : null;
 }
 
-export async function calculatorPage(context, lang) {
-  const { request } = context;
-  const url = new URL(request.url);
-  const data = url.searchParams.get("c");
-  if (!data || (request.method !== "GET" && request.method !== "HEAD")) {
-    return context.next();
-  }
-
+// Both the old query links and the new path links use the same calculation.
+export function chartInfo(request, lang, data) {
   let chart = null;
   try {
     chart = linkChart(data);
   } catch (err) {
     console.error("chart preview:", err);
   }
-  if (!chart) return context.next();
-
-  // Without the browser's conditional headers: a 304 has no body to change.
-  const headers = new Headers(request.headers);
-  headers.delete("If-None-Match");
-  headers.delete("If-Modified-Since");
-  const page = await context.next(new Request(request.url, { headers }));
-  if (page.status !== 200) return page;
+  if (!chart) return null;
 
   const text = TEXT[lang];
   const signs = chart.pillars.map(([s, b]) => s.toString(16) + b.toString(16)).join("");
@@ -60,6 +47,28 @@ export async function calculatorPage(context, lang) {
   const summary = chart.pillars
     .map(([s, b], i) => `${text.columns[i]} ${i === 0 && chart.hourUnknown ? "?" : STEMS[s] + BRANCHES[b]}`)
     .join(" · ");
+  return { origin, title, summary, image };
+}
+
+export async function calculatorPage(context, lang) {
+  const { request } = context;
+  const url = new URL(request.url);
+  const data = url.searchParams.get("c");
+  if (!data || (request.method !== "GET" && request.method !== "HEAD")) {
+    return context.next();
+  }
+
+  const info = chartInfo(request, lang, data);
+  if (!info) return context.next();
+  const { origin, title, summary, image } = info;
+
+  // Without the browser's conditional headers: a 304 has no body to change.
+  const headers = new Headers(request.headers);
+  headers.delete("If-None-Match");
+  headers.delete("If-Modified-Since");
+  const page = await context.next(new Request(request.url, { headers }));
+  if (page.status !== 200) return page;
+
   const address = `${origin}${url.pathname}?c=${encodeURIComponent(data)}`;
   const values = {
     "og:title": title,
