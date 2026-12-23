@@ -9,24 +9,41 @@ export async function onRequestPost(context) {
 
   const body = await request.json().catch(() => ({}));
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : undefined;
-  const newsletter = body.newsletter === undefined ? undefined : body.newsletter ? 1 : 0;
+  if (body.newsletter !== undefined && typeof body.newsletter !== "boolean") {
+    return json({ error: "Invalid newsletter preference." }, 400);
+  }
+  const newsletter = body.newsletter;
 
   if (name !== undefined) {
     await env.DB.prepare("UPDATE customers SET name = ? WHERE id = ?").bind(name || null, customer.id).run();
   }
   if (newsletter !== undefined) {
-    await env.DB.prepare("UPDATE customers SET newsletter = ? WHERE id = ?").bind(newsletter, customer.id).run();
-    // Best-effort sync to MailerLite. The D1 flag is the source of truth, so we
-    // never fail the request if the email tool is unavailable.
-    try {
-      await syncNewsletter(env, {
-        email: customer.email,
-        name: name !== undefined ? name : customer.name,
-        subscribed: newsletter === 1,
-      });
-    } catch (e) {
-      // Swallow — can be re-synced later.
+    const save = value => env.DB.prepare("UPDATE customers SET newsletter = ? WHERE id = ?")
+      .bind(value, customer.id).run();
+    // Always retain a local opt-out. A saved preference is not proof of delivery.
+    if (!newsletter) await save(0);
+    const attempt = async () => {
+      try {
+        const result = await syncNewsletter(env, {
+          email: customer.email,
+          name: name !== undefined ? name : customer.name,
+          subscribed: newsletter,
+        });
+        return result?.data?.status === (newsletter ? "active" : "unsubscribed");
+      } catch {
+        return false;
+      }
+    };
+    let confirmed = await attempt();
+    if (!confirmed && !newsletter && env.MAILERLITE_API_KEY) {
+      // Retry only while the recorded preference is still off.
+      const current = await env.DB.prepare("SELECT newsletter FROM customers WHERE id = ?").bind(customer.id).first();
+      if (current?.newsletter === 0) confirmed = await attempt();
     }
+    if (!confirmed) {
+      return json({ success: false, optOutSaved: !newsletter, error: "Newsletter change not confirmed." }, 503);
+    }
+    if (newsletter) await save(1);
   }
   return json({ success: true });
 }

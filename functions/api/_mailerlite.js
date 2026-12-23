@@ -19,6 +19,7 @@ export async function syncNewsletter(env, { email, name, subscribed }) {
   // POST /subscribers upserts by email (creates or updates).
   const res = await fetch(`${BASE}/subscribers`, {
     method: "POST",
+    signal: AbortSignal.timeout(5000),
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
@@ -28,7 +29,7 @@ export async function syncNewsletter(env, { email, name, subscribed }) {
   });
 
   if (!res.ok) {
-    throw new Error(`MailerLite ${res.status}: ${await res.text()}`);
+    throw new Error(`MailerLite ${res.status}`);
   }
   return res.json();
 }

@@ -311,6 +311,10 @@
     .order-list li:last-child { border-bottom: none; }
     .order-list a { color: var(--a-head); }
     .order-note { font-size: 13px; color: var(--a-sub); margin: 10px 0 0; }
+    .order-note, #prefs-msg .msg, #retry-unsubscribe {
+      font: 400 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere;
+    }
+    #retry-unsubscribe[hidden] { display: none; }
   </style>
   <link rel="stylesheet" href="reading.css?v=d149c1b0" />
 </head>
@@ -376,6 +380,7 @@
     <div class="acct-card">
       <h2 data-i18n="account.createHeading">Create your account</h2>
       <p class="lead" data-i18n="account.createIntro">New here? Create an account with the same email you book or pay with, so your orders appear automatically.</p>
+      <p class="order-note" data-i18n-html="account.adultNotice">Accounts are for adults aged 18 or older. Never save information about minors or medical records. <a href="/privacy" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Privacy Policy</a></p>
       <div id="signup-msg"></div>
       <form id="signup-form" autocomplete="on">
         <label for="su-name" data-i18n="account.labelName">Name (optional)</label><br/>
@@ -431,6 +436,7 @@
           <span class="folder-tools" id="folder-tools"></span>
           <a class="btn-gold" href="calculator.html?new=1"><span aria-hidden="true">+</span> <span data-i18n="account.newChart">New chart</span></a>
         </div>
+        <p class="order-note" data-i18n="account.sharingNotice">Save another adult’s details only with permission. Chart links may reveal a name and birth data to anyone who receives them. Do not save data about minors.</p>
         <div id="folder-bar" class="folder-bar"></div>
         <div class="lib-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -449,6 +455,7 @@
           <div id="pf-view">
             <p class="pf-name" id="pf-name"></p>
             <p class="pf-email" id="pf-email"></p>
+            <p class="order-note" data-i18n-html="account.emailHelp"><a href="/contact?service=privacy" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Request an email change or deletion of data</a></p>
             <p class="pf-since"><span data-i18n="account.memberSince">Member since</span> <span id="pf-since"></span></p>
             <div class="pf-actions">
               <button type="button" class="btn-line wide" id="edit-profile" data-i18n="account.editProfile">Edit profile</button>
@@ -475,12 +482,13 @@
             <input type="checkbox" id="dash-newsletter" />
             <span data-i18n="account.newsletterLabel">Send me the newsletter — seasonal energy notes, timing tips, and occasional offers.</span>
           </label>
-          <div id="prefs-msg"></div>
+          <div id="prefs-msg" role="status"></div>
+          <button type="button" class="linkbtn" id="retry-unsubscribe" hidden data-i18n="account.retryUnsubscribe">Retry unsubscribe</button>
         </div>
         <div class="acct-card">
           <h3 data-i18n="account.ordersHeading">Order history</h3>
           <div id="orders-body"><p class="muted" data-i18n="account.ordersLoading">Loading your orders…</p></div>
-          <p class="order-note" data-i18n="account.ordersNote">Bookings scheduled through the calendar are confirmed by email separately. Purchases made with the same email address appear here.</p>
+          <p class="order-note" data-i18n="account.ordersNote">Your confirmation email contains the agreed details. Payments made with your account email may appear here.</p>
         </div>
       </div>
     </section>
@@ -526,6 +534,8 @@
       noMatch: 'Nothing found.', folderEmpty: 'No charts here yet. Move a chart in with “⋯” › “Move to folder”, or choose this folder when you save a chart in the calculator.',
       loadErr: 'Could not load your saved charts.', saveErr: 'Could not save.', network: 'Network error. Please try again.',
       saved: 'Saved.', linkSent: 'We’ve emailed you a link to set a new password.', linkErr: 'Could not send the link.',
+      optOutPending: 'Your request is saved here, but the mailing service has not confirmed it. Retry or use the unsubscribe link in the email.',
+      subPending: 'Subscription not confirmed. Please contact us if you want to subscribe again.',
       subscribed: 'Subscribed.', unsubscribed: 'Unsubscribed.', updateErr: 'Could not update.',
       noOrders: 'No orders yet.', ordersErr: 'Could not load orders.', receipt: 'Receipt', refunded: '(refunded)', purchase: 'Purchase',
       allCharts: 'All charts', noFolder: 'No folder',
@@ -547,6 +557,8 @@
       noMatch: 'Ничего не найдено.', folderEmpty: 'Здесь пока нет карт. Перенесите карту через «⋯» › «Переместить в папку» или выберите эту папку, когда сохраняете карту в калькуляторе.',
       loadErr: 'Не удалось загрузить сохранённые карты.', saveErr: 'Не удалось сохранить.', network: 'Ошибка сети. Попробуйте ещё раз.',
       saved: 'Сохранено.', linkSent: 'Мы отправили вам ссылку для смены пароля.', linkErr: 'Не удалось отправить ссылку.',
+      optOutPending: 'Запрос сохранён в кабинете. Подтверждения от сервиса рассылки пока нет. Повторите попытку или отпишитесь по ссылке в письме.',
+      subPending: 'Подписка не подтверждена. Для повторной подписки свяжитесь с нами.',
       subscribed: 'Вы подписаны.', unsubscribed: 'Подписка отменена.', updateErr: 'Не удалось обновить.',
       noOrders: 'Заказов пока нет.', ordersErr: 'Не удалось загрузить заказы.', receipt: 'Чек', refunded: '(возврат)', purchase: 'Покупка',
       allCharts: 'Все карты', noFolder: 'Без папки',
@@ -1221,12 +1233,36 @@
   });
 
   // ---- Newsletter ----
-  $('dash-newsletter').addEventListener('change', function () {
-    var on = $('dash-newsletter').checked;
-    postJSON('/api/account/update', { newsletter: on })
-      .then(function (res) { msg($('prefs-msg'), res.d.success ? t(on ? 'subscribed' : 'unsubscribed') : (res.d.error || t('updateErr')), res.d.success ? 'ok' : 'err'); })
-      .catch(function () { msg($('prefs-msg'), t('updateErr'), 'err'); });
-  });
+  const newsletterBox = $('dash-newsletter');
+  const retryUnsubscribe = $('retry-unsubscribe');
+  async function saveNewsletter(on) {
+    if (newsletterBox.disabled) return;
+    newsletterBox.disabled = retryUnsubscribe.disabled = true;
+    retryUnsubscribe.hidden = true;
+    msg($('prefs-msg'), '', 'info');
+    try {
+      const res = await postJSON('/api/account/update', { newsletter: on });
+      if (res.ok && res.d.success) {
+        me.newsletter = on;
+        msg($('prefs-msg'), t(on ? 'subscribed' : 'unsubscribed'), 'ok');
+      } else if (!on && res.d.optOutSaved) {
+        me.newsletter = false;
+        retryUnsubscribe.hidden = false;
+        msg($('prefs-msg'), t('optOutPending'), 'err');
+      } else {
+        retryUnsubscribe.hidden = on;
+        msg($('prefs-msg'), t(on ? 'subPending' : 'updateErr'), 'err');
+      }
+    } catch {
+      retryUnsubscribe.hidden = on;
+      msg($('prefs-msg'), t('updateErr'), 'err');
+    } finally {
+      newsletterBox.checked = !!me.newsletter;
+      newsletterBox.disabled = retryUnsubscribe.disabled = false;
+    }
+  }
+  newsletterBox.addEventListener('change', () => saveNewsletter(newsletterBox.checked));
+  retryUnsubscribe.addEventListener('click', () => saveNewsletter(false));
 
   // ---- Sign out ----
   $('logout-btn').addEventListener('click', function () {

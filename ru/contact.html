@@ -37,6 +37,12 @@
   <script defer src="theme-switcher.js?v=8a982bc7"></script>
   <script defer src="script.js?v=7bacb978"></script>
   <link rel="stylesheet" href="reading.css?v=d149c1b0" />
+<style>
+  #contact-form #cf-service { font: 400 1.125rem/1.45 var(--reading-font); min-height: 46px; max-width: 100%; }
+  #contact-form .request-note { font: 400 1rem/1.5 var(--reading-font); letter-spacing: normal; text-align: left; margin: 0 0 1rem; text-transform: none; overflow-wrap: anywhere; }
+  #contact-form #cf-digital, #contact-form #cf-live, #contact-form #cf-cancel { border-inline-start: 2px solid var(--gold-rule); padding-inline-start: .85rem; }
+  #contact-form [hidden] { display: none; }
+</style>
 </head>
 <body class="page-contact">
 <nav>
@@ -73,28 +79,65 @@
   <p data-i18n="contact.subtitle">Начните Ваш Путь к Гармонии</p>
 </header>
 <section class="fade-up">
-  <p data-i18n="contact.intro">Не стесняйтесь обращаться по вопросам консультаций, сотрудничества или с вопросами.</p>
+  <p data-i18n="contact.intro">Выберите тему обращения. Для нового заказа я пришлю на почту сведения о продавце, полную стоимость, сроки и условия. Ссылку на оплату отправлю после вашего согласия в ответном письме. Заявка бесплатна.</p>
   <p class="guide-note" style="margin-bottom:1.5em;" data-i18n-html="contact.guideNudge">Впервые? Прочитайте наше <a href="ru/guide" style="color:var(--gold);">руководство по консультации</a>, чтобы подготовиться к сессии.</p>
-  <form id="contact-form" class="fade-up">
+  <form id="contact-form" class="fade-up" action="/api/contact" method="post" enctype="multipart/form-data">
+    <label for="cf-service" data-i18n="contact.topicLabel">Тема обращения</label>
+    <select name="service" id="cf-service">
+      <option value="general" data-i18n="contact.topics.general">Общий вопрос</option>
+      <option value="discovery" data-i18n="contact.topics.discovery">Бесплатный звонок</option>
+      <option value="fengshui" data-i18n="contact.topics.fengshui">Фэн-Шуй · первый звонок</option>
+      <option value="bazi" data-i18n="contact.topics.bazi">Ба Цзы · первый звонок</option>
+      <option value="luckPortal" data-i18n="contact.topics.luckPortal">Портал удачи · $95</option>
+      <option value="qimen" data-i18n="contact.topics.qimen">Оракул Ци Мэнь · $20</option>
+      <option value="tarotWritten" data-i18n="contact.topics.tarotWritten">Письменное Таро · $44</option>
+      <option value="tarotLive" data-i18n="contact.topics.tarotLive">Сессия Таро · $66</option>
+      <option value="dateMinor" data-i18n="contact.topics.dateMinor">Малое событие · $50</option>
+      <option value="dateMajor" data-i18n="contact.topics.dateMajor">Крупное событие · $130</option>
+      <option value="cancel" data-i18n="contact.topics.cancel">Изменение или отмена</option>
+      <option value="privacy" data-i18n="contact.topics.privacy">Данные или отписка</option>
+    </select>
+    <p class="request-note" id="cf-before" data-i18n="contact.before">Услуги доступны с 18 лет. Не присылайте медицинские сведения, данные несовершеннолетних и реквизиты карт. Данные другого взрослого передавайте только с его разрешения.</p>
+    <p class="request-note" id="cf-digital" hidden data-i18n-html="contact.digital">Письменный результат придёт на почту в течение 7 рабочих дней после полной оплаты и получения всех данных. <a href="/ru/readings-terms#refunds" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Условия и возврат</a></p>
+    <p class="request-note" id="cf-live" hidden data-i18n-html="contact.appointment">Встречи проходят без записи. Можно делать личные заметки. <a href="/ru/agreement#refunds" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Условия встреч и отмены</a></p>
+    <p class="request-note" id="cf-cancel" hidden data-i18n-html="contact.cancel">Укажите номер заказа или услугу и адрес почты, использованный при заказе. Можно также ответить на письмо с подтверждением. <a href="/ru/agreement#refunds" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Встречи</a> · <a href="/ru/readings-terms#refunds" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Разборы</a></p>
     <label for="cf-name" data-i18n="contact.labelName">Имя</label><br/>
     <input id="cf-name" type="text" name="name" autocomplete="name" required /><br/>
     <label for="cf-email" data-i18n="contact.labelEmail">Эл. почта</label><br/>
     <input id="cf-email" type="email" name="email" autocomplete="email" required /><br/>
     <label for="cf-message" data-i18n="contact.labelMessage">Сообщение</label><br/>
-    <textarea id="cf-message" name="message" required></textarea><br/>
+    <textarea id="cf-message" aria-describedby="cf-before" name="message" required></textarea><br/>
     <!-- Honeypot: hidden from humans, catches bots -->
     <div class="hp-field" aria-hidden="true">
       <label for="cf-company">Company</label>
       <input id="cf-company" type="text" name="company" tabindex="-1" autocomplete="off" />
     </div>
+    <p class="request-note" data-i18n-html="contact.privacyNote">Контактные данные и текст сообщения нужны для ответа на ваше обращение. <a href="/ru/privacy" style="color:var(--gold);text-decoration:underline;text-underline-offset:.16em;">Политика конфиденциальности</a></p>
     <button type="submit" data-i18n="contact.btnSend">Отправить</button>
-    <p id="form-status"></p>
+    <p id="form-status" role="status"></p>
   </form>
   <script>
     window.sowFormText = { send: 'Send', sending: 'Sending...', error: 'Failed to send. Please try again.' };
+    const serviceField = document.getElementById('cf-service');
+    const topic = new URLSearchParams(location.search).get('service');
+    if (Array.from(serviceField.options).some(option => option.value === topic)) serviceField.value = topic;
+    function showRequestTerms() {
+      const value = serviceField.value;
+      document.getElementById('cf-digital').hidden = !['luckPortal', 'qimen', 'tarotWritten', 'dateMinor', 'dateMajor'].includes(value);
+      document.getElementById('cf-live').hidden = !['discovery', 'fengshui', 'bazi', 'tarotLive'].includes(value);
+      document.getElementById('cf-cancel').hidden = value !== 'cancel';
+    }
+    serviceField.addEventListener('change', () => {
+      showRequestTerms();
+      const url = new URL(location.href);
+      url.searchParams.set('service', serviceField.value);
+      history.replaceState(null, '', url);
+    });
+    window.addEventListener('pageshow', showRequestTerms);
+    showRequestTerms();
     document.getElementById('contact-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const t = window.sowFormText;
+      const t = window.sowFormText || { send: 'Send', sending: 'Sending...', error: 'Could not send. Please try again.' };
       const btn = e.target.querySelector('button');
       const status = document.getElementById('form-status');
       // Honeypot: if filled, silently drop (likely a bot)
@@ -106,7 +149,9 @@
       btn.textContent = t.sending;
       status.textContent = '';
       try {
-        const res = await fetch('/api/contact', { method: 'POST', body: new FormData(e.target) });
+        const request = new FormData(e.target);
+        request.set('language', document.documentElement.lang);
+        const res = await fetch('/api/contact', { method: 'POST', body: request });
         const data = await res.json();
         if (res.ok) {
           window.location.href = 'thank-you.html';
