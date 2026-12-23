@@ -1,0 +1,137 @@
+/* Long copy follows journal.css. Keep the display face for headings,
+   prices, the home hero and the signature at the end of the guide. */
+:root {
+  --reading-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --reading-size: 1.25rem;
+  --reading-width: 42rem;
+  --reading-ink: var(--ink-title);
+}
+html[data-theme="light"] { --reading-ink: var(--ink-body); }
+@media (min-width: 48rem) {
+  :root { --reading-size: 1.375rem; }
+}
+
+.reading-prose section > :is(p, ul),
+.page-home section > p:not(.section-note, .guide-note),
+.svc-card-body > p:not([class]), .page-home .post-excerpt {
+  font-family: var(--reading-font);
+  font-size: var(--reading-size);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: clamp(0px, .04vw - .25px, .014em);
+  word-spacing: .035em;
+  color: var(--reading-ink);
+  text-wrap: pretty;
+}
+.reading-prose section > :is(p, ul, h2, h3),
+.page-home section > p, .page-contact section > p, #contact-form,
+.svc-card-body > :is(p, h3, h4, ul, .addon-list, .simple-price-block, .tier-card) {
+  box-sizing: border-box;
+  max-width: var(--reading-width);
+  margin-inline: auto;
+}
+.reading-prose section > p + p { margin-top: .95em; }
+.reading-prose section > :last-child { margin-bottom: 0; }
+.reading-prose section h2 { font-size: 1.75rem; margin-bottom: .5em; }
+.reading-prose section h3 { font-size: 1.5rem; margin-block: 1em .4em; }
+.reading-prose section ul { padding-left: 1.2em; margin-block: .5em; }
+.reading-prose li + li { margin-top: .5em; }
+.reading-prose strong { font-weight: 600; }
+
+/* Short descriptions and comparable details. */
+.section-note, .guide-note, .home-card p, .page-contact section > p,
+.svc-excerpt, .tier-features li, .suggestion-list li, .addon-info span,
+.tier-card :is(.tier-detail, .tier-best), .svc-card-body .tier-policy,
+#acct-auth .lead, #acct-reset .lead, .doc :is(p, li) {
+  font: 400 1.125rem/1.55 var(--reading-font);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.page-home .post-excerpt {
+  font-size: clamp(1.1875rem, 1.125rem + .16vw, 1.25rem);
+  line-height: 1.5;
+}
+.page-home .post-meta time { font-size: .875rem; letter-spacing: .075em; }
+.page-home .post-meta h2 { font-size: 1.625rem; line-height: 1.2; margin-block: .35em; }
+
+/* A long service can exceed 8000px with large text. Size the open
+   accordion to its contents, including after a language or zoom change. */
+.svc-card-body {
+  interpolate-size: allow-keywords;
+  height: 0;
+  transition: height .4s ease, opacity .35s ease, padding .4s ease;
+}
+.svc-card.expanded .svc-card-body { height: auto; max-height: none; }
+.svc-card-body > p:not([class]) { font-size: 1.25rem; margin-bottom: .95em; }
+.svc-card-body .tier-policy { margin-block: 1.2em; }
+.svc-card-body .section-note { margin-bottom: 1em; }
+.svc-pricing-heading, .suggestion-cat {
+  font-size: 1.375rem;
+  letter-spacing: .015em;
+  text-transform: none;
+}
+.tier-header h4, .addon-info strong { margin: 0; font-size: 1.25rem; line-height: 1.3; }
+.tier-header h4 { flex-basis: 100%; }
+.tier-header { justify-content: flex-start; }
+.tier-founding-note {
+  font: 400 1rem/1.4 var(--reading-font);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: start;
+}
+.tier-features li + li, .suggestion-list li + li { margin-top: .55em; }
+.svc-toggle, section .btn-cta, #contact-form button {
+  font-size: 1rem;
+  letter-spacing: .045em;
+  line-height: 1.35;
+  text-wrap: balance;
+  white-space: normal;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.svc-toggle { min-height: 44px; }
+.svc-card-body .cta-center { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.svc-card-body .cta-center .btn-cta { margin: 0; }
+.svc-card, .page-home section, .reading-prose section, .page-contact section, .discovery-card {
+  overflow-wrap: anywhere;
+}
+
+/* Public forms only. The signed-in chart library keeps its own controls. */
+:is(#contact-form, #acct-auth, #acct-reset) :is(label, .msg, .linkbtn),
+#form-status {
+  font: 400 1rem/1.45 var(--reading-font);
+  letter-spacing: normal;
+  text-transform: none;
+  opacity: 1;
+}
+:is(#contact-form, #acct-auth, #acct-reset) :is(input, textarea) {
+  font: 400 1.125rem/1.4 var(--reading-font);
+  min-height: 46px;
+}
+:is(#acct-auth, #acct-reset) button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* The three standalone documents keep their own palette and heading face. */
+.doc { max-width: 46rem; margin-inline: auto; }
+.doc h2 {
+  font-size: clamp(1.25rem, 1.125rem + .4vw, 1.375rem);
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.wrap .updated { font-size: .9375rem; letter-spacing: .04em; }
+.wrap .meta { font: 400 1.125rem/1.5 var(--reading-font); }
+
+@media (max-width: 48rem) {
+  .svc-toggle { align-self: flex-start; }
+  .svc-card-header, .page-home .post-card-header { align-items: stretch; }
+  .svc-card-body .tier-card, .discovery-card, .home-card, .doc { padding-inline: 1rem; }
+  .tier-header { flex-flow: row wrap; column-gap: .55rem; }
+  .tier-founding-note { width: 100%; }
+  .suggestion-list { columns: 1; }
+  .tier-features li { padding-left: 1em; }
+  section .btn-cta { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-card-body { transition: none; }
+}
