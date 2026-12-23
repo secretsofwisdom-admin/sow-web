@@ -1,0 +1,206 @@
+/* Secrets of Wisdom · Journal only. Palette, display face and carved borders
+   come from style.css. The reading measure follows the reader's font size. */
+.journal, .post-list {
+  --reading-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --edge: clamp(9px, 2.5vw, 2rem);
+  --text: var(--ink-title);
+  overflow-wrap: anywhere;
+}
+html[data-theme="light"] :is(.journal, .post-list) { --text: var(--ink-body); }
+
+.journal header, .post-list header {
+  padding: calc(var(--nav-h) + clamp(1rem, 2.5vw, 2.25rem)) 1rem clamp(1.25rem, 2.5vw, 2.25rem);
+  animation: none;
+}
+.journal h1, .post-list h1 {
+  max-width: 52rem;
+  margin: auto;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.09;
+  letter-spacing: 0;
+  text-wrap: balance;
+  text-shadow: none;
+}
+.journal .post-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 .8rem;
+  margin: 0 0 .35rem;
+  opacity: 1;
+  color: var(--gold-bright);
+}
+.post-info a, .post-info time, .post-list time, .post-next-label {
+  font-size: .875rem;
+  font-weight: 600;
+  letter-spacing: .075em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.post-info a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.post-info a::after {
+  content: "";
+  width: 2rem;
+  margin-left: .8rem;
+  border-top: 1px solid var(--gold-rule);
+}
+.post-info a:hover, .post-list a:hover .post-toggle,
+.post-next:hover .post-next-title { text-decoration: underline; text-underline-offset: .18em; }
+.journal .post-byline, .post-list header p {
+  color: var(--text);
+  margin: .75rem 0 0;
+  font-size: clamp(1.125rem, 1rem + .4vw, 1.3125rem);
+  letter-spacing: 0;
+  line-height: 1.35;
+  text-wrap: balance;
+  opacity: 1;
+}
+
+.post-page {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--edge));
+  max-width: 52rem;
+  padding: clamp(1.4rem, 4vw, 2.75rem) clamp(.875rem, 4vw, 3rem) 1.5rem;
+  margin: 0 auto 2.5rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+@media (min-width: 48rem) {
+  .post-page { font-size: 1.375rem; }
+}
+.post-page > :is(p, h2, .post-next) { max-width: 42rem; margin-inline: auto; }
+.post-page p { margin-block: 0 .95em; text-wrap: pretty; }
+/* Keep the journal's display face for titles, signature and navigation. */
+.post-page > p:not(.post-back, .post-cta, [data-i18n-html$=".sign"]),
+.post-figure figcaption, .post-list .post-excerpt {
+  font-family: var(--reading-font);
+  font-weight: 400;
+  letter-spacing: clamp(0px, .04vw - .25px, .014em);
+  word-spacing: .035em;
+}
+@supports (initial-letter: 2) or (-webkit-initial-letter: 2) {
+  .post-page > p:first-child::first-letter {
+    font-family: var(--font-display);
+    -webkit-initial-letter: 2;
+    initial-letter: 2;
+    margin-right: .25em;
+    color: var(--gold-bright);
+  }
+}
+.post-page h2 {
+  font-size: clamp(1.625rem, 1.4rem + .9vw, 2rem);
+  color: var(--gold-bright);
+  margin-block: 1.4em .5em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.post-page strong { font-weight: 600; color: var(--ink); }
+.post-page h2 strong { font-weight: inherit; color: inherit; }
+.post-page .post-hero {
+  display: block;
+  box-sizing: border-box;
+  height: auto;
+  margin: 0 auto;
+}
+.post-page > .post-hero {
+  width: min(100%, 28rem, 42vh);
+  margin-bottom: 1.25em;
+}
+.post-figure { margin: 1.4em auto; }
+.post-figure figcaption {
+  font-style: normal;
+  max-width: 36rem;
+  margin: .75em auto 0;
+  font-size: clamp(1.125rem, 1.05rem + .21vw, 1.2rem);
+  line-height: 1.5;
+  text-wrap: balance;
+  color: var(--ink-muted);
+}
+.post-page .post-cta { margin: 1.65em auto; }
+.post-page .btn-cta {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: .85em 1.15em;
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: .055em;
+  text-wrap: balance;
+}
+.post-page .post-next {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 1.6em auto 0;
+  padding: 1.2em 0;
+  border-block: 1px solid var(--panel-border);
+}
+.post-next img {
+  width: 24%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  box-sizing: border-box;
+}
+.post-next-label { display: block; color: var(--gold); margin-bottom: .4em; }
+.post-next-title { display: block; line-height: 1.2; color: var(--gold-bright); font-size: 1.13em; }
+.post-page .post-back { margin: 1rem auto 0; font-size: 1.2rem; }
+.post-back a { display: inline-flex; min-height: 44px; align-items: center; border: none; }
+.post-back a:hover { text-decoration: underline; text-underline-offset: .18em; }
+
+/* The cards themselves provide the frame, leaving the landscape between them. */
+.post-list { position: relative; z-index: 1; padding: 0 var(--edge) 1rem; }
+.post-list .post-card {
+  max-width: 61rem;
+  margin: 0 auto 1.4rem;
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
+.post-list .post-card-link {
+  display: grid;
+  grid-template-columns: minmax(0, 32%) 1fr;
+  align-items: center;
+  gap: clamp(1.25rem, 2vw, 2rem);
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+  color: var(--text);
+}
+.post-list .post-thumb {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.post-list .post-meta h2 {
+  font-size: clamp(1.625rem, 1.375rem + .65vw, 2rem);
+  line-height: 1.15;
+  text-wrap: pretty;
+  margin: .35rem 0 .6rem;
+}
+.post-list .post-excerpt {
+  color: inherit;
+  font-size: clamp(1.1875rem, 1.125rem + .16vw, 1.25rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.post-list .post-toggle {
+  display: inline-block;
+  padding: 0;
+  margin-top: .8rem;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--gold-bright);
+  white-space: normal;
+}
+.post-list .post-toggle::after { content: " →"; }
+.post-list .post-card:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 43rem) {
+  .post-list .post-card-link { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .post-list .post-thumb { aspect-ratio: 16 / 9; }
+  .post-next img { display: none; }
+}
