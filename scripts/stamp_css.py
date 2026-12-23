@@ -40,6 +40,7 @@ PAGES = [
     "bazi-calculator-guide.html", "natal-chart-calculator-guide.html",
     "fire-horse-2026.html", "eclipse-corridor-2026.html",
     "bazi-useful-element.html",
+    "why-i-fell-in-love-with-bazi.html",
 ]
 
 LINK = re.compile(r'(<link rel="stylesheet" href="style\.css)(\?v=[^"]*)?(")')

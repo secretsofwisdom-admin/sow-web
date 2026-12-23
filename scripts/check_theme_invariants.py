@@ -25,6 +25,7 @@ NAV_PAGES = [
     "bazi-calculator-guide.html", "natal-chart-calculator-guide.html",
     "fire-horse-2026.html", "eclipse-corridor-2026.html",
     "bazi-useful-element.html",
+    "why-i-fell-in-love-with-bazi.html",
 ]
 LEGAL_PAGES = ["privacy.html", "agreement.html", "readings-terms.html"]
 
