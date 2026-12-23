@@ -7,6 +7,9 @@
 <title>Privacy Policy · Secrets of Wisdom · NZ</title>
 <meta name="description" content="Privacy Policy for Secrets of Wisdom · NZ — what personal information is collected, how it is used, and with whom it is shared." />
 <link rel="canonical" href="https://secretsofwisdom.org/privacy" />
+<link rel="alternate" hreflang="en" href="https://secretsofwisdom.org/privacy" />
+<link rel="alternate" hreflang="ru" href="https://secretsofwisdom.org/ru/privacy" />
+<link rel="alternate" hreflang="x-default" href="https://secretsofwisdom.org/privacy" />
 <meta property="og:title" content="Privacy Policy · Secrets of Wisdom · NZ" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://secretsofwisdom.org/privacy" />
@@ -16,7 +19,7 @@
      Safari private mode, and an uncaught throw here blocks the parser
      before the stylesheet loads.
 
-     The first and only script on these pages. Inline, dependency-free and
+     The first script on these pages. Inline, dependency-free and
      four lines, so "self-contained" still holds. */
     (function(){try{var t=localStorage.getItem('sow-theme');
     if(t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();</script>
@@ -133,65 +136,89 @@
   }
   .foot a{color:var(--gold);text-decoration:none}
   .foot a:hover{color:var(--gold-soft)}
+  .doc-lang{display:flex;justify-content:flex-end;margin:-16px 0 6px}
+  .doc a{color:var(--gold-soft);text-underline-offset:.16em}
+  .doc a:focus-visible{outline:2px solid currentColor}
+  .doc-lang a,.foot a{display:inline-block;padding:9px 10px;max-width:100%;
+    font:400 1rem/1.5 system-ui,sans-serif;color:var(--gold-soft);
+    text-decoration:underline;text-underline-offset:.2em}
+  .doc-lang a{border:1px solid var(--line);padding-inline:16px;text-decoration:none}
+  .doc-lang a:hover,.foot a:hover{text-decoration:underline}
+  .doc-lang a:focus-visible,.foot a:focus-visible{outline:2px solid currentColor}
+  h1,.foot,.updated{overflow-wrap:anywhere}
+  h1{text-wrap:balance;line-height:1.22}
+  .foot{font:400 1rem/1.6 system-ui,sans-serif;letter-spacing:normal;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center}
+  .foot .credit{flex-basis:100%;margin-top:8px}
+  @media(max-width:40rem){.foot{flex-direction:column;flex-wrap:nowrap}}
+  html[lang="ru"] .updated{text-transform:none;letter-spacing:normal}
 </style>
   <link rel="stylesheet" href="reading.css?v=d149c1b0" />
 </head>
 <body>
   <div class="wrap">
+    <div class="doc-lang" data-i18n-html="legal.privacy.switch"><a href="/ru/privacy" hreflang="ru" lang="ru">Русский</a></div>
     <div class="crest"><div class="mark notranslate" translate="no">Secrets of Wisdom · NZ</div></div>
-    <h1>Privacy Policy</h1>
-    <p class="meta">How your information is collected, used, and protected</p>
-    <p class="updated">Effective date: July 2026</p>
+    <h1 data-i18n="legal.privacy.title">Privacy Policy</h1>
+    <p class="meta" data-i18n="legal.privacy.meta">How your information is collected, used, and protected</p>
+    <p class="updated" data-i18n="legal.privacy.updated">Effective date: July 2026</p>
     <hr class="rule" />
 
     <div class="doc">
-      <p class="intro"><span translate="no" class="notranslate">Secrets of Wisdom · NZ</span> (“we,” “us,” “the Provider”) respects your privacy. This Policy explains what personal information we collect through secretsofwisdom.org and our Services, how we use it, and with whom we share it. It is provided in accordance with the California Online Privacy Protection Act (CalOPPA).</p>
+      <p class="intro" data-i18n-html="legal.privacy.intro"><span translate="no" class="notranslate">Secrets of Wisdom · NZ</span> (“we,” “us,” “the Provider”) respects your privacy. This Policy explains what personal information we collect through secretsofwisdom.org and our Services, how we use it, and with whom we share it. It is provided in accordance with the California Online Privacy Protection Act (CalOPPA).</p>
 
-      <h2>1. Information We Collect</h2>
-      <p>We collect the following categories of personally identifiable information, only as needed to provide our Services:</p>
+      <h2 data-i18n="legal.privacy.h1">1. Information We Collect</h2>
+      <p data-i18n="legal.privacy.s1p1">We collect the following categories of personally identifiable information, only as needed to provide our Services:</p>
       <ul>
-        <li><strong>Contact details:</strong> your name and email address.</li>
-        <li><strong>Account information:</strong> if you create an account, your email and a securely hashed password (we never store your password in readable form).</li>
-        <li><strong>Consultation information you provide:</strong> birth date, exact birth time, and birth location; your questions; and, for Feng Shui, your property address, floor plans, photos, and compass readings.</li>
-        <li><strong>Booking &amp; payment information:</strong> your appointment details and a record that payment was made. Card payments are processed by our payment provider; we do not receive or store your full card number.</li>
-        <li><strong>Communication preferences:</strong> whether you have opted in to our newsletter.</li>
-        <li><strong>Basic technical data:</strong> standard server and security information (such as IP address) collected automatically by our hosting provider to deliver and protect the site.</li>
+        <li data-i18n-html="legal.privacy.s1p2"><strong>Contact details:</strong> your name and email address.</li>
+        <li data-i18n-html="legal.privacy.s1p3"><strong>Account information:</strong> if you create an account, your email and a securely hashed password (we never store your password in readable form).</li>
+        <li data-i18n-html="legal.privacy.s1p4"><strong>Consultation information you provide:</strong> birth date, exact birth time, and birth location; your questions; and, for Feng Shui, your property address, floor plans, photos, and compass readings.</li>
+        <li data-i18n-html="legal.privacy.s1p5"><strong>Booking &amp; payment information:</strong> your appointment details and a record that payment was made. Card payments are processed by our payment provider; we do not receive or store your full card number.</li>
+        <li data-i18n-html="legal.privacy.s1p6"><strong>Communication preferences:</strong> whether you have opted in to our newsletter.</li>
+        <li data-i18n-html="legal.privacy.s1p7"><strong>Basic technical data:</strong> standard server and security information (such as IP address) collected automatically by our hosting provider to deliver and protect the site.</li>
       </ul>
 
-      <h2>2. How We Use Your Information</h2>
-      <p>We use your information solely to: schedule and deliver your consultations and readings; prepare your charts, reports, and recommendations; process payments and issue any refunds; create and manage your account and order history; send you the newsletter if you opted in; respond to your enquiries; and meet our legal and record-keeping obligations. We do not use your information for automated decision-making or profiling unrelated to your Service.</p>
+      <h2 data-i18n="legal.privacy.h2">2. How We Use Your Information</h2>
+      <p data-i18n="legal.privacy.s2p1">We use your information solely to: schedule and deliver your consultations and readings; prepare your charts, reports, and recommendations; process payments and issue any refunds; create and manage your account and order history; send you the newsletter if you opted in; respond to your enquiries; and meet our legal and record-keeping obligations. We do not use your information for automated decision-making or profiling unrelated to your Service.</p>
 
-      <h2>3. Categories of Third Parties We Share With</h2>
-      <p>We share personal information only with service providers who help us operate, and only to the extent needed to perform their function. We do not sell your personal information. These providers include:</p>
+      <h2 data-i18n="legal.privacy.h3">3. Categories of Third Parties We Share With</h2>
+      <p data-i18n="legal.privacy.s3p1">We share personal information only with service providers who help us operate, and only to the extent needed to perform their function. We do not sell your personal information. These providers include:</p>
       <ul>
-        <li><strong>Payment processing</strong> (to take payment and issue refunds).</li>
-        <li><strong>Appointment scheduling</strong> (to book and manage your sessions).</li>
-        <li><strong>Email delivery</strong> (to send booking, account, and sign-in emails).</li>
-        <li><strong>Newsletter delivery</strong> (only if you have opted in).</li>
-        <li><strong>Website hosting and security.</strong></li>
+        <li data-i18n-html="legal.privacy.s3p2"><strong>Payment processing</strong> (to take payment and issue refunds).</li>
+        <li data-i18n-html="legal.privacy.s3p3"><strong>Appointment scheduling</strong> (to book and manage your sessions).</li>
+        <li data-i18n-html="legal.privacy.s3p4"><strong>Email delivery</strong> (to send booking, account, and sign-in emails).</li>
+        <li data-i18n-html="legal.privacy.s3p5"><strong>Newsletter delivery</strong> (only if you have opted in).</li>
+        <li data-i18n-html="legal.privacy.s3p6"><strong>Website hosting and security.</strong></li>
       </ul>
-      <p>We may also disclose information if required by law, or to protect our legal rights.</p>
+      <p data-i18n="legal.privacy.s3p7">We may also disclose information if required by law, or to protect our legal rights.</p>
 
-      <h2>4. How to Review, Change, or Delete Your Information</h2>
-      <p>You may review and update your name, email, and newsletter preference at any time from your account page, or by emailing us at <a href="mailto:hello@secretsofwisdom.org">hello@secretsofwisdom.org</a>. You may also ask us to correct or delete the personal information we hold about you, and we will do so unless we are required to keep it for legal or record-keeping reasons. To unsubscribe from the newsletter, use the link in any newsletter email or update your account.</p>
+      <h2 data-i18n="legal.privacy.h4">4. How to Review, Change, or Delete Your Information</h2>
+      <p data-i18n-html="legal.privacy.s4p1">You may review and update your name, email, and newsletter preference at any time from your account page, or by emailing us at <a href="mailto:hello@secretsofwisdom.org">hello@secretsofwisdom.org</a>. You may also ask us to correct or delete the personal information we hold about you, and we will do so unless we are required to keep it for legal or record-keeping reasons. To unsubscribe from the newsletter, use the link in any newsletter email or update your account.</p>
 
-      <h2>5. Data Retention &amp; Security</h2>
-      <p>We keep your information only as long as needed to provide the Services and to meet legal, tax, and record-keeping requirements, then delete or anonymize it. We use reasonable safeguards to protect your information, including encrypted connections and hashed passwords. No method of transmission or storage is perfectly secure, and we cannot guarantee absolute security.</p>
+      <h2 data-i18n="legal.privacy.h5">5. Data Retention &amp; Security</h2>
+      <p data-i18n="legal.privacy.s5p1">We keep your information only as long as needed to provide the Services and to meet legal, tax, and record-keeping requirements, then delete or anonymize it. We use reasonable safeguards to protect your information, including encrypted connections and hashed passwords. No method of transmission or storage is perfectly secure, and we cannot guarantee absolute security.</p>
 
-      <h2>6. “Do Not Track” Signals</h2>
-      <p>Some browsers send a “Do Not Track” (DNT) signal. Because there is no common industry standard for DNT, our site does not currently respond to DNT signals. We do not track you across third-party websites for advertising, and we do not knowingly allow third parties to do so on our site.</p>
+      <h2 data-i18n="legal.privacy.h6">6. “Do Not Track” Signals</h2>
+      <p data-i18n="legal.privacy.s6p1">Some browsers send a “Do Not Track” (DNT) signal. Because there is no common industry standard for DNT, our site does not currently respond to DNT signals. We do not track you across third-party websites for advertising, and we do not knowingly allow third parties to do so on our site.</p>
 
-      <h2>7. Children’s Privacy</h2>
-      <p>Our Services are intended for adults 18 and older. We do not knowingly collect personal information from children under 18. If you believe a child has provided us information, please contact us and we will delete it.</p>
+      <h2 data-i18n="legal.privacy.h7">7. Children’s Privacy</h2>
+      <p data-i18n="legal.privacy.s7p1">Our Services are intended for adults 18 and older. We do not knowingly collect personal information from children under 18. If you believe a child has provided us information, please contact us and we will delete it.</p>
 
-      <h2>8. Changes to This Policy</h2>
-      <p>If we make a material change to this Policy, we will post the updated Policy on this page and revise the “Effective date” above. Significant changes may also be communicated by email where appropriate. Your continued use of the site or Services after an update means you accept the revised Policy.</p>
+      <h2 data-i18n="legal.privacy.h8">8. Changes to This Policy</h2>
+      <p data-i18n="legal.privacy.s8p1">If we make a material change to this Policy, we will post the updated Policy on this page and revise the “Effective date” above. Significant changes may also be communicated by email where appropriate. Your continued use of the site or Services after an update means you accept the revised Policy.</p>
 
-      <h2>9. Contact Us</h2>
-      <p>Questions about this Policy or your information? Email <a href="mailto:hello@secretsofwisdom.org">hello@secretsofwisdom.org</a>.</p>
+      <h2 data-i18n="legal.privacy.h9">9. Contact Us</h2>
+      <p data-i18n-html="legal.privacy.s9p1">Questions about this Policy or your information? Email <a href="mailto:hello@secretsofwisdom.org">hello@secretsofwisdom.org</a>.</p>
     </div>
 
-    <p class="foot"><a href="/index.html">Home</a> · <a href="agreement.html">Service Agreement</a> · © 2026 <span translate="no" class="notranslate">Secrets of Wisdom · NZ</span></p>
+    <p class="foot" data-i18n-html="legal.privacy.foot"><a href="/index.html">Home</a><a href="agreement.html">Service Agreement</a><a href="readings-terms.html">Digital Services Terms</a><span class="credit">© 2026 <span translate="no" class="notranslate">Secrets of Wisdom · NZ</span></span></p>
   </div>
+<script>
+  // These standalone documents work without JavaScript. Record an explicit
+  // switch so that subsequent links on the main site keep that language.
+  document.querySelector('.doc-lang a').addEventListener('click', function () {
+    try { localStorage.setItem('sow-lang', this.hreflang); } catch (e) {}
+  });
+</script>
 </body>
 </html>
