@@ -97,7 +97,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fetch('/api/account/me', { credentials: 'same-origin', cache: 'no-store' })
     .then(r => r.json())
-    .then(d => setState(!!(d && d.authenticated)))
+    .then(d => {
+      setState(!!(d && d.authenticated));
+      try { startAudience(d, menu, signOut); } catch { /* optional */ }
+    })
     .catch(() => setState(false));
 
   const items = () => [...menu.querySelectorAll('a, button')];
@@ -186,3 +189,99 @@ document.addEventListener('DOMContentLoaded', () => {
   }, {threshold: 0.1});
   observers.forEach(el => observer.observe(el));
 });
+
+function startAudience(config,menu,signOut) {
+  if (!config || window.top!==window || location.hostname!=='secretsofwisdom.org') return;
+  const key='sow-audience-v1';
+  const ru=document.documentElement.lang==='ru'||location.pathname.startsWith('/ru/');
+  let storage;
+  try { storage=window.localStorage; } catch {}
+  const frame=document.getElementById('calc-frame');
+  if (config.audienceOwner) {
+    const link=document.createElement('a');
+    link.href='/audience';
+    link.textContent=ru?'Статистика':'Statistics';
+    menu.insertBefore(link,signOut);
+    storage?.setItem(key,'no');
+    return;
+  }
+  if (!storage || !config.audienceEnabled || navigator.globalPrivacyControl || navigator.doNotTrack==='1' ||
+      navigator.webdriver || document.prerendering) return;
+  try { storage.getItem(key); } catch { return; }
+  let source='direct';
+  if (document.referrer) {
+    const host=new URL(document.referrer).hostname;
+    const matches=d=>host===d||host.endsWith('.'+d);
+    source=host===location.hostname?'internal':
+      matches('t.me')||matches('telegram.org')?'telegram':
+      matches('youtu.be')?'youtube':
+      /^([a-z0-9-]+\.)?google\.[a-z.]{2,6}$/.test(host)?'google':
+      matches('yandex.ru')?'yandex':
+      ['facebook','instagram','youtube','yandex'].find(x=>matches(x+'.com'))||'other';
+  }
+  const tag=new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+  if (['google','telegram','facebook','instagram','youtube','yandex'].includes(tag)) source=tag;
+  function allowed(){
+    const saved=storage.getItem(key)||'';
+    const [value,until]=saved.split('.');
+    return /^[a-f0-9]{32}$/.test(value)&&Number(until)>Date.now()?value:null;
+  }
+  function send(event){
+    let id;
+    try { id=allowed(); } catch { return; }
+    if (!id) return;
+    fetch('/api/audience',{method:'POST',headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',referrerPolicy:'origin',keepalive:true,
+      body:JSON.stringify({event,id,source})}).catch(()=>{});
+  }
+  const view=()=>send(frame?'calculator':'site');
+  function ask(){
+    if (document.querySelector('#audience-choice')) return;
+    const box=document.createElement('aside');
+    box.id='audience-choice';
+    box.style.cssText='position:fixed;z-index:99999;bottom:max(12px,env(safe-area-inset-bottom));right:12px;width:min(425px,calc(100% - 24px));box-sizing:border-box;padding:16px 18px;background:#0c1929;color:#f8edd8;border:1px solid #c9a66a;font:16px/1.42 system-ui;max-height:55dvh;overflow:auto';
+    if(document.documentElement.dataset?.theme==='light'){
+      box.style.background='#fffaf0'; box.style.color='#242b33';
+    }
+    box.textContent=ru?'Разрешить дополнительную статистику на 90 дней? Случайный код браузера помогает считать повторные посещения. Учитываем страну, источник перехода, разделы и число расчётов без данных карты. Изменить выбор можно на странице входа в кабинет.':'Allow optional statistics for 90 days? A random browser code helps count repeat visits. We count country, referral source, sections and calculations without chart data. Change this on the account page.';
+    const row=document.createElement('div');
+    const policy=document.createElement('a');
+    policy.textContent=ru?'Как используются данные':'How data is used';
+    policy.href=ru?'/ru/privacy':'/privacy';
+    policy.target='_blank';
+    policy.rel='noopener noreferrer';
+    policy.style.cssText='display:block;color:inherit;text-decoration:underline;margin-top:8px';
+    box.append(row);
+    for(const yes of [false,true]){
+      const btn=document.createElement('button');
+      btn.textContent=yes?(ru?'Разрешить':'Allow'):(ru?'Отказаться':'Decline');
+      btn.style.cssText='font:inherit;color:inherit;background:none;border:1px solid #cea967;padding:9px 12px;margin:12px 10px 0 0;cursor:pointer';
+      btn.onclick=()=>{
+        const was=allowed();
+        const value=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+        try { storage.setItem(key,yes?(was?storage.getItem(key):value+'.'+(Date.now()+90*86400000)):'no'); } catch { box.remove(); return; }
+        box.remove();
+        if (yes&&!was) view();
+      };
+      row.append(btn);
+    }
+    box.append(policy);
+    document.body.append(box);
+  }
+  const choice=document.createElement('button');
+  choice.type='button';
+  choice.textContent=ru?'Настройки статистики':'Analytics preferences';
+  choice.style.cssText='font:inherit;color:inherit;background:none;border:none;text-decoration:underline;cursor:pointer;padding:8px';
+  choice.onclick=ask;
+  document.querySelector('main.acct-page')?.append(choice);
+  if (allowed()) view();
+  else if (storage.getItem(key)!=='no') ask();
+  window.addEventListener('storage',e=>{
+    if (e.key===key) document.querySelector('#audience-choice')?.remove();
+  });
+  if (frame) window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==frame.contentWindow||typeof e.data!=='string') return;
+    const action=/^sow:audience:(cast|calendar|palaces|elements)$/.exec(e.data)?.[1];
+    if(action) send(action);
+  });
+}
