@@ -1,8 +1,10 @@
+import {historyReport} from './_history.js';
 import {json} from './_shared.js';
 import {day, ownerRequest, noCache} from './_audience.js';
 export async function onRequestGet(ctx) {
-  if (!await ownerRequest(ctx)) return json({},403,noCache);
+  if (!await ownerRequest(ctx)) return json({},403,{...noCache,'X-Sow-History':'1'});
   const params=new URL(ctx.request.url).searchParams;
+  if(params.get('view')==='history')return historyReport(ctx.env.DB,params);
   const days=Number(params.get('days')||30);
   const scope=params.get('scope')||'site';
   if (![7,30,90].includes(days)||!['site','calculator'].includes(scope)) return json({},400,noCache);
