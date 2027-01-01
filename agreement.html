@@ -41,31 +41,14 @@
     --line:#6B5730; --radius:10px;
     --galaxy:.10;
   }
-  /* The other two palettes.
-
-     These pages carry no toggle — they are footer links nobody lands on
-     first, and back returns to a page that has one. They DO follow the
-     choice, because they are the pages people actually read at length and
-     landing on a black wall of legal text after choosing light is a real
-     regression.
-
-     Names differ from style.css (--bg2/--muted/--gold-soft/--line rather
-     than --panel-inner/--ink-muted/--gold-bright/--gold-rule), so these are
-     written against this file's own vocabulary. Values are the same
-     measured palettes; see the SHARED ROLE PALETTE block in
-     AstroCalculator/lib/theme/imperial_tokens.dart. */
+  /* Standalone pages follow the site's light palette without loading style.css. */
   html[data-theme="light"]{
-    --bg:#F8FAF9; --bg2:#FFFFFF; --panel:#FFFFFF;
-    --ink:#221D15; --muted:#5A5348; --gold:#8A6224; --gold-soft:#7A5314;
-    --line:#A58750;
-    /* Re-measured against celestial-veil-light.jpg once it existed; an
-       earlier .14 was set from a modelled veil. The constraint here is the
-       mirror of the one above -- multiply removes light, so it darkens the
-       ground under dark text instead of washing out pale text -- and it
-       happens to bind at the same number. Declared, not inherited, so a
-       dark-side change to .10 cannot drag this along with it. */
+    --bg:#FAFAFA; --bg2:#FFFFFF; --panel:#FFFFFF;
+    --ink:#312E32; --muted:#59565B; --gold:#903C55; --gold-soft:#312E32;
+    --line:#BDB4AE;
     --galaxy:.10;
   }
+  html[data-theme="light"] :is(.doc, .foot, .doc-lang) a{color:var(--gold)}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
@@ -84,13 +67,13 @@
   /* Light (2026-12-03, the redesign mock-up): porcelain ground and the
      day landscape with the sakura branch, as on the site's pages. */
   html[data-theme="light"] body::before{
-    background:#F8FAF9 url('images/sakura-landscape.jpg') left bottom / cover no-repeat;
+    opacity:.32;background:var(--bg) url('images/sakura-landscape.jpg') left bottom / cover no-repeat;
   }
   /* The carved frame of the redesign (style.css, CARVED; drawn by
      scripts/make_carved.py, 18 px corner), copied here because these pages
      load no style.css. */
   :root{--cv-l:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23D4AA65%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");}
-  html[data-theme="light"]{--cv-l:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");}
+  html[data-theme="light"]{--cv-l:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23BDB4AE%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23BDB4AE%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");}
   .wrap{max-width:760px;margin:0 auto;position:relative}
   .crest{text-align:center;margin-bottom:12px}
   .crest .mark{

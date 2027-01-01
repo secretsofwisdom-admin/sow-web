@@ -239,10 +239,7 @@ function startAudience(config,menu,signOut) {
     if (document.querySelector('#audience-choice')) return;
     const box=document.createElement('aside');
     box.id='audience-choice';
-    box.style.cssText='position:fixed;z-index:99999;bottom:max(12px,env(safe-area-inset-bottom));right:12px;width:min(425px,calc(100% - 24px));box-sizing:border-box;padding:16px 18px;background:#0c1929;color:#f8edd8;border:1px solid #c9a66a;font:16px/1.42 system-ui;max-height:55dvh;overflow:auto';
-    if(document.documentElement.dataset?.theme==='light'){
-      box.style.background='#fffaf0'; box.style.color='#242b33';
-    }
+    box.style.cssText='position:fixed;z-index:99999;bottom:max(12px,env(safe-area-inset-bottom));right:12px;width:min(425px,calc(100% - 24px));box-sizing:border-box;padding:16px 18px;background:var(--choice-bg,#0c1929);color:var(--choice-ink,#f8edd8);border:1px solid var(--choice-line,#c9a66a);font:16px/1.42 system-ui;max-height:55dvh;overflow:auto';
     box.textContent=ru?'Разрешить дополнительную статистику на 90 дней? Случайный код браузера помогает считать повторные посещения. Учитываем страну, источник перехода, разделы и число расчётов без данных карты. Изменить выбор можно на странице входа в кабинет.':'Allow optional statistics for 90 days? A random browser code helps count repeat visits. We count country, referral source, sections and calculations without chart data. Change this on the account page.';
     const row=document.createElement('div');
     const policy=document.createElement('a');
@@ -255,7 +252,7 @@ function startAudience(config,menu,signOut) {
     for(const yes of [false,true]){
       const btn=document.createElement('button');
       btn.textContent=yes?(ru?'Разрешить':'Allow'):(ru?'Отказаться':'Decline');
-      btn.style.cssText='font:inherit;color:inherit;background:none;border:1px solid #cea967;padding:9px 12px;margin:12px 10px 0 0;cursor:pointer';
+      btn.style.cssText='font:inherit;color:inherit;background:none;border:1px solid var(--choice-action,#cea967);padding:9px 12px;margin:12px 10px 0 0;cursor:pointer';
       btn.onclick=()=>{
         const was=allowed();
         const value=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');

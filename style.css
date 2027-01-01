@@ -9,7 +9,7 @@
    House rules carried over from the calculator:
      - Every border is a 1px hairline. Radii only ever 6 / 8 / 10 / 24.
      - No drop shadows. Depth comes from glows: zero offset, large blur.
-     - Colour is rationed. Gold is the only accent; everything else is a
+     - Colour is rationed. In the dark theme, gold is the only accent; everything else is a
        near-neutral warm grey on near-black.
    ========================================================================== */
 
@@ -109,84 +109,41 @@
    no !important and no ordering games. Every var() reference in this sheet
    inherits the swap for free.
 
-   Values are shared with the calculators — see the SHARED ROLE PALETTE block
-   in AstroCalculator/lib/theme/imperial_tokens.dart. Fix a colour in both or
-   the site and the iframe disagree down the middle of the page.
-
-   Two notes on it, both counter-intuitive and both measured:
-
-   1. The gold ramp's names mean PROMINENCE, not luminance. On a pale ground
-      the most emphatic gold is the darkest, so --gold-bright is the darkest
-      of the four here and --gold-rule the palest — the reverse of the dark
-      set. Authoring light with the dark ordering is the likeliest source of
-      "it looks wrong and I can't say why".
-   2. --gold-rule is the most-used token in this sheet (21 uses) and is
-      entirely hairlines. A prettier value like #C9B183 measures 1.99:1 on the
-      panel and every rule, bracket and double-frame silently vanishes.
+   The light website follows the private audience report. Gold token names
+   are shared across themes. In daylight titles use graphite, actions use
+   cherry, and the frames and dividers are neutral.
    -------------------------------------------------------------------------- */
-
-/* Porcelain (2026-12-03, the owner's redesign mock-up secrets-redesign): an
-   almost white, slightly cool ground in place of the beige parchment, white
-   panels, the same muted golds and dark warm inks. Was #FBF6EC / #F2EADB /
-   #E3D8C4, panels #FDFAF3 / #F3EEE2 / #D8CBB2, menu #F7F1E4. */
 html[data-theme="light"] {
   --bg-core: #FFFFFF;
-  --bg-mid: #F8FAF9;
-  --bg-edge: #EEF2F0;
+  --bg-mid: #FAFAFA;
+  --bg-edge: #F4F2F3;
 
-  --gold-bright: #7A5314;  /* 6.55:1 on --panel-fill — the emphatic one */
-  --gold: #8A6224;         /* 5.23 on panel, 4.56 on --bg-mid */
-  --gold-dim: #8E7239;     /* 4.36 — stays ahead of --gold-rule, as in dark */
-  --gold-rule: #A58750;    /* 3.26 — hairlines must stay visible */
+  --gold-bright: #312E32;
+  --gold: #903C55;
+  --gold-dim: #73545F;
+  --gold-rule: #BDB4AE;
 
   --panel-fill: #FFFFFF;
-  --panel-inner: #F6F8F7;
-  --panel-border: #DDD6C6;
+  --panel-inner: #FAF8F9;
+  --panel-border: #DAD3D3;
   --nav-fill: #FFFFFF;
-  --nav-link: #8A6224;
-  --nav-link-hover: #6B4710;
-  --nav-current: #7A5314;
-  --nav-rule: #A58750;
+  --nav-link: #312E32;
+  --nav-link-hover: #782C43;
+  --nav-current: #903C55;
+  --nav-rule: #C9C1C0;
 
-  --ink: #221D15;
-  --ink-title: #31281B;
-  --ink-body: #3D3427;
-  --ink-label: #6B5324;
-  --ink-muted: #5A5348;
-  --ink-faint: #776E5D;   /* 4.83:1 — decorative / sub-12px only */
-  --error: #9A3418;       /* deep oxide; imperial's #E07A6B is 2.4:1 here */
+  --ink: #312E32;
+  --ink-title: #312E32;
+  --ink-body: #312E32;
+  --ink-label: #514B50;
+  --ink-muted: #59565B;
+  --ink-faint: #686268;
+  --error: #A32535;
 
-  /* Figure and ground swap: a dark plate with pale ink. Keeping a gold plate
-     and darkening the ink tops out at 3.07:1; this measures 5.91 at the top
-     stop and 10.37 at the bottom, so it clears AA across the whole gradient
-     rather than only at one end. */
-  --btn-top: #7E5A1E;
-  --btn-bottom: #513806;
-  --btn-ink: #FFF8EC;
-
-  /* Re-measured against celestial-veil-light.jpg once it existed; an earlier
-     .14 here was set from a modelled veil and did not survive the real one.
-
-     The constraint is a DIFFERENT one from the .10 above, and it only looks
-     like the same number by coincidence: there the veil adds light and the
-     risk is washing out pale text, here `multiply` removes it and the risk is
-     darkening the ground under dark text. Sign flipped, same locus — the 12px
-     footer line in --ink-muted. So this is declared, not inherited: if :root's
-     .10 ever moves for a dark-side reason, light must not follow it.
-
-     Against that footer line, glyph-scale integration over a 6x12 box (the
-     statistic the dark side's .10 was set with) and raw worst pixel:
-                 glyph   raw
-       .10        5.16   4.62
-       .12        5.05   4.46   <- raw dips under AA here
-       .14        4.92   4.30
-       .16        4.77   4.15
-     Glyph-scale alone would allow ~.20. It is set at .10 because the shipping
-     dark backdrop measures 5.61 glyph / 5.43 raw and so clears AA on BOTH
-     metrics, and light running at .14 would make this the one place on the
-     site with sub-4.5 backdrop pixels under text. Matching the stricter
-     standard the rest of the site already meets costs almost nothing here:
-     the medallion, nebula and spirals all still read at .10. */
+  --btn-top: #903C55;
+  --btn-bottom: #762C43;
+  --btn-ink: #FFFFFF;
+  --selection: #F9E9EC;
   --galaxy: .10;
 }
 
@@ -242,6 +199,7 @@ html:not([data-theme="light"]) body.page-home::before { background: var(--bg-mid
    (celestial-veil-light.jpg is no longer shown on the site). */
 html[data-theme="light"] body::before {
   background: var(--bg-mid) url('images/sakura-landscape.jpg') left bottom / cover no-repeat;
+  opacity: .32;
 }
 
 h1, h2, h3 {
@@ -1713,12 +1671,12 @@ html:has(.calc-wrapper) body {
   --cv-l-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23F3DDA6%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
 }
 html[data-theme="light"] {
-  --cv-s: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
-  --cv-s-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
-  --cv-m: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
-  --cv-m-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
-  --cv-l: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23A77C39%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
-  --cv-l-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%236E4A12%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-s: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23908388%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23908388%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-s-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23903C55%22%20stroke-width%3D%221%22%20d%3D%22M0.5%206.5%20L3.5%206.5%20L3.5%202.5%20L6.5%202.5%20L6.5%200.5%20L13.5%200.5%20L13.5%202.5%20L16.5%202.5%20L16.5%206.5%20L19.5%206.5%20L19.5%2013.5%20L16.5%2013.5%20L16.5%2017.5%20L13.5%2017.5%20L13.5%2019.5%20L6.5%2019.5%20L6.5%2017.5%20L3.5%2017.5%20L3.5%2013.5%20L0.5%2013.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23903C55%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M2.5%204.5%20L5.5%204.5%20L5.5%201.5%20M17.5%204.5%20L14.5%204.5%20L14.5%201.5%20M17.5%2015.5%20L14.5%2015.5%20L14.5%2018.5%20M2.5%2015.5%20L5.5%2015.5%20L5.5%2018.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-m: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23908388%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23908388%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-m-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2226%22%20height%3D%2226%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23903C55%22%20stroke-width%3D%221%22%20d%3D%22M0.5%208.5%20L4.5%208.5%20L4.5%203.5%20L9.5%203.5%20L9.5%200.5%20L16.5%200.5%20L16.5%203.5%20L21.5%203.5%20L21.5%208.5%20L25.5%208.5%20L25.5%2017.5%20L21.5%2017.5%20L21.5%2022.5%20L16.5%2022.5%20L16.5%2025.5%20L9.5%2025.5%20L9.5%2022.5%20L4.5%2022.5%20L4.5%2017.5%20L0.5%2017.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23903C55%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M3.5%206.5%20L7.5%206.5%20L7.5%202.5%20M22.5%206.5%20L18.5%206.5%20L18.5%202.5%20M22.5%2019.5%20L18.5%2019.5%20L18.5%2023.5%20M3.5%2019.5%20L7.5%2019.5%20L7.5%2023.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-l: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23BDB4AE%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23BDB4AE%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
+  --cv-l-hi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23903C55%22%20stroke-width%3D%221%22%20d%3D%22M1.5%2014.5%20L7.5%2014.5%20L7.5%206.5%20L15.5%206.5%20L15.5%201.5%20L24.5%201.5%20L24.5%206.5%20L32.5%206.5%20L32.5%2014.5%20L38.5%2014.5%20L38.5%2025.5%20L32.5%2025.5%20L32.5%2033.5%20L24.5%2033.5%20L24.5%2038.5%20L15.5%2038.5%20L15.5%2033.5%20L7.5%2033.5%20L7.5%2025.5%20L1.5%2025.5%20Z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23903C55%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.75%22%20d%3D%22M5.5%2010.5%20L11.5%2010.5%20L11.5%203.5%20M34.5%2010.5%20L28.5%2010.5%20L28.5%203.5%20M34.5%2029.5%20L28.5%2029.5%20L28.5%2036.5%20M5.5%2029.5%20L11.5%2029.5%20L11.5%2036.5%22%2F%3E%3C%2Fsvg%3E");
 }
 /* CARVED:END */
 
@@ -1817,7 +1775,7 @@ h1, h2, h3, .section-heading { font-weight: 400 !important; }
 
 /* Light theme: white panels on a white landscape need only a faint lift,
    not the dark theme's deep glow; the gold title glow is a night effect. */
-html[data-theme="light"] section:not(:has(.svc-card)) { box-shadow: 0 0 26px 1px rgba(60, 50, 30, .10); }
+html[data-theme="light"] section:not(:has(.svc-card)) { box-shadow: 0 0 26px 1px rgba(49, 46, 50, .07); }
 html[data-theme="light"] header h1 { text-shadow: none; }
 /* On a phone the brand name stays on one line ("NZ" was left alone on a
    second line at 390 px). */
@@ -1825,4 +1783,47 @@ html[data-theme="light"] header h1 { text-shadow: none; }
   .page-home header h1 { font-size: min(40px, 8.4vw); }
   .page-home header h1 { white-space: nowrap; }
   .page-home header h1 .brand-ru { font-size: .62em; }
+}
+
+/* Sakura light theme. Keep decorative frames quieter than interactive ones. */
+html[data-theme="light"] .lang-select {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath fill='%2359565B' d='M0 0h8L4 5z'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] :where(h1, h2, h3) { color: var(--ink-title); }
+html[data-theme="light"] :is(header p:not(.tagline), label) {
+  color: var(--ink-body);
+}
+html[data-theme="light"] :is(.tagline, .post-info a, .hero-actions .hero-link,
+                             .acct-page .lib-tab[aria-selected="true"],
+                             .acct-page .folder-btn[aria-current="true"]) {
+  color: var(--gold);
+  opacity: 1;
+}
+html[data-theme="light"] .hero-actions .hero-link:hover { color: var(--nav-link-hover); }
+html[data-theme="light"] :is(.svc-card-header, .post-card-header, .post-card-link, .home-card):hover {
+  background-color: #FDF6F8;
+}
+html[data-theme="light"] :is(.btn-cta, button):hover { box-shadow: none; }
+html[data-theme="light"] body :is(.btn-cta:not(.btn-ghost), form button[type="submit"],
+                                  .acct-page .btn-gold) {
+  color: var(--gold);
+  background-color: var(--selection);
+  --cv-now: var(--cv-m-hi);
+}
+html[data-theme="light"] body :is(.btn-cta:not(.btn-ghost), form button[type="submit"],
+                                  .acct-page .btn-gold):hover {
+  color: var(--nav-link-hover);
+  background-color: #F3DCE2;
+}
+html[data-theme="light"] body :is(input, select, textarea):focus {
+  box-shadow: 0 0 0 2px rgba(144, 60, 85, .14);
+}
+html[data-theme="light"] :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--gold);
+}
+html[data-theme="light"] #audience-choice {
+  --choice-bg: var(--panel-fill);
+  --choice-ink: var(--ink);
+  --choice-line: var(--gold-rule);
+  --choice-action: var(--gold);
 }

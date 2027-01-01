@@ -32,10 +32,10 @@ CSS = os.path.join(ROOT, 'style.css')
 
 SIZES = {'s': 8, 'm': 11, 'l': 18}
 COLOURS = {
-    # The mock-up's own frame colours: #d4aa65 on the night ground, #a77c39
-    # on white. The hi variants are a step brighter (dark) / darker (light).
+    # Daylight uses neutral frames and cherry highlights. Give fields and
+    # controls a stronger outline than decorative panels.
     'dark': {'n': '#D4AA65', 'hi': '#F3DDA6'},
-    'light': {'n': '#A77C39', 'hi': '#6E4A12'},
+    'light': {'n': '#BDB4AE', 'hi': '#903C55'},
 }
 CONTOUR = [(1, 11), (6, 11), (6, 5), (12, 5), (12, 1)]
 TICK = [(4, 8), (9, 8), (9, 3)]
@@ -84,6 +84,8 @@ def block():
         lines.append(sel + ' {')
         for name, c in SIZES.items():
             for tone, colour in COLOURS[theme].items():
+                if theme == 'light' and tone == 'n' and name in ('s', 'm'):
+                    colour = '#908388'
                 suffix = '' if tone == 'n' else '-hi'
                 lines.append(f'  --cv-{name}{suffix}: {svg(c, colour)};')
         lines.append('}')
