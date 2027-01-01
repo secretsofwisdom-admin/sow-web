@@ -1788,6 +1788,11 @@ html[data-theme="light"] header h1 { text-shadow: none; }
 /* Sakura light theme. Keep decorative frames quieter than interactive ones. */
 html[data-theme="light"] .lang-select {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath fill='%2359565B' d='M0 0h8L4 5z'/%3E%3C/svg%3E");
+  /* The shared control shorthand above resets repeat, position and padding. */
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 8px 5px;
+  padding-right: 18px;
 }
 html[data-theme="light"] :where(h1, h2, h3) { color: var(--ink-title); }
 html[data-theme="light"] :is(header p:not(.tagline), label) {
